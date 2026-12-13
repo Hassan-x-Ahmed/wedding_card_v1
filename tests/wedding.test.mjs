@@ -1,0 +1,100 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { wedding, eventTime, longDate, directions } from '../src/data/wedding.ts'
+import { countdown, calendar } from '../src/data/timing.ts'
+import { selectedVenue, mapHash, dates } from '../src/data/venues.ts'
+import { guardOpening } from '../src/opening.ts'
+
+const [barat, valima] = wedding.events
+
+test('dates, weekdays and start times stay in Karachi', () => {
+  assert.equal(longDate(barat.schedule[0].start), 'Thursday, 14 January 2027')
+  assert.equal(longDate(valima.schedule[0].start), 'Saturday, 16 January 2027')
+  assert.equal(eventTime('2027-01-14T15:00Z'), '8:00 PM')
+  assert.equal(eventTime(valima.schedule[0].start), '2:00 PM')
+})
+
+test('guests overseas see the same countdown', () => {
+  for (const now of ['2027-01-12T10:00-05:00', '2027-01-13T00:00+09:00']) {
+    assert.deepEqual(countdown(Date.parse(now)).remaining, {days:2,hours:0,minutes:0})
+  }
+})
+
+for (const [boundary, expected] of [
+  ['2027-01-14T20:00', ['barat', 'barat active', 'barat active']],
+  ['2027-01-14T22:00', ['barat active', 'valima', 'valima']],
+  ['2027-01-16T14:00', ['valima', 'valima active', 'valima active']],
+  ['2027-01-16T16:00', ['valima active', null, null]],
+]) {
+  test('one minute before, at and after ' + boundary + ' Karachi', () => {
+    const t = Date.parse(boundary + ':00+05:00')
+    const actual = [-60000, 0, 60000].map(dt => {
+      const state = countdown(t + dt)
+      if (!state) return null
+      if (!state.remaining) return state.event.id + ' active'
+      const values = Object.values(state.remaining)
+      assert(values.every(n => n >= 0) && values.some(n => n > 0))
+      return state.event.id
+    })
+    assert.deepEqual(actual, expected)
+  })
+}
+
+test('map hash, dated labels and venue identity stay in sync', () => {
+  assert.equal(dates(), '14 & 16 January 2027')
+  assert.equal(mapHash(), '#venue')
+  for (const hash of ['#venue', '#events', '#unknown', '#map-unknown']) assert.equal(selectedVenue(hash), undefined)
+  assert.equal(selectedVenue('#map-barat'), barat)
+  assert.equal(selectedVenue('#map-valima'), valima)
+  for (const e of wedding.events) {
+    assert.equal(selectedVenue(mapHash(e)), e)
+    assert.ok(e.venue.coordinates.every(Number.isFinite))
+    assert.ok(e.venue.source)
+    const url = new URL(directions(e))
+    assert.equal(url.searchParams.get('destination_place_id'), e.venue.placeId)
+    assert.equal(url.searchParams.has('origin'), false)
+    assert.equal(url.searchParams.get('destination'), e.venue.destinationLabel ?? e.venue.pin)
+  }
+})
+
+test('calendar entries require confirmed, offset-qualified ranges', () => {
+  assert.equal(calendar({ ...barat, confirmed:false }, 0), null)
+  assert.equal(calendar({ ...barat, end:'2027-01-14T22:00' }, 0), null)
+  assert.equal(calendar({ ...barat, end:barat.schedule[1].start }, 0), null)
+  assert.equal(countdown(0, [{ ...barat, confirmed:false }]), null)
+  assert.match(calendar(barat, 0), /DTSTART:20270114T150000Z\r\nDTEND:20270114T170000Z/)
+  assert.match(calendar(valima, 0), /DTSTART:20270116T090000Z\r\nDTEND:20270116T110000Z/)
+  for (const e of wedding.events) {
+    assert.ok(calendar(e, 0).split('\r\n').every(line => Buffer.byteLength(line) <= 75))
+  }
+})
+
+test('repeated activation, skip and completion finish once', () => {
+  let started = 0, finished = 0
+  const gate = guardOpening(() => finished++)
+  gate.start(() => started++)
+  gate.start(() => started++)
+  gate.finish()
+  gate.finish()
+  assert.deepEqual([started, finished], [1,1])
+})
+
+test('animation errors fail open and unmount cancels recovery', () => {
+  let finished = 0
+  guardOpening(() => finished++).start(() => {throw Error('animation failed')})
+  const gate = guardOpening(() => finished++)
+  gate.cancel()
+  gate.finish()
+  assert.equal(finished, 1)
+})
+
+test('a stalled animation is removed after 4.6 seconds', t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  let finished = 0
+  const gate = guardOpening(() => finished++)
+  gate.start(() => {})
+  t.mock.timers.tick(4599)
+  assert.equal(finished, 0)
+  t.mock.timers.tick(1)
+  assert.equal(finished, 1)
+})

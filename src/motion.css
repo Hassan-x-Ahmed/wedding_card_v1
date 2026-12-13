@@ -1,0 +1,144 @@
+/* Permanent artwork and static, fully readable defaults. */
+.seam {
+  pointer-events:none; position:absolute; inset:1% auto 1% 50%; opacity:0; width:1px;
+  background:linear-gradient(transparent,#fff3d0 22% 78%,transparent);
+  box-shadow:0 0 9px 1px #ffdf98,0 0 26px 4px #fcca7644;
+}
+.panel .stock { border-inline:2px solid #aa7e4270; }
+.fold .frame::after {
+  content:''; position:absolute; inset:-1px; border:1px solid #fff2bd; opacity:0;
+  mask-image:linear-gradient(120deg,transparent 42%,black,transparent 58%); mask-size:320% 100%;
+}
+.gold-rule {
+  width:min(66%,290px); height:1px; margin:auto;
+  background:linear-gradient(90deg,transparent,var(--line) 35% 65%,transparent);
+}
+.blessing .gold-rule { margin-bottom:22px; }
+.venue .gold-rule { margin-bottom:16px; }
+.signature svg { overflow:visible; }
+.signature .pen { stroke-dasharray:1; }
+.event-art::before,article::after,.pavilion::after {
+  content:''; position:absolute; pointer-events:none; inset:0;
+}
+.event-art::before { border-radius:50%; background:radial-gradient(ellipse,#ffd78438,transparent 71%); }
+#valima .event-art::before { background:radial-gradient(ellipse,#eb9e9255,transparent 72%); }
+#barat::after {
+  z-index:-1;
+  mask-image:linear-gradient(transparent,#000 78px);
+  background:radial-gradient(ellipse 28% 195px at 12% 82px,#9d622759,transparent),
+             radial-gradient(ellipse 24% 160px at 87% 75px,#a2693159,transparent);
+}
+#valima::after { z-index:-1; background:radial-gradient(ellipse 45% 140px at 50% 100px,#fffefa,transparent); }
+.daybreak {
+  height:136px; margin-inline:-6.8182%; display:grid; place-items:center; position:relative;
+  background:linear-gradient(#15100d,#412a1c 28%,#926339 49%,#e5c89b 68%,#fbf7ed 98%);
+  color:#ebc987;
+}
+@media(min-width:810px) { .daybreak { margin-inline:-8.1395%; } }
+@media(min-width:980px) { .daybreak { margin-inline:-4.3478%; } }
+.daybreak svg { height:100%; position:absolute; stroke-width:1.4; filter:drop-shadow(0 1px 1px #593616); }
+.daybreak .gold-rule { width:82%; background:linear-gradient(90deg,transparent,#f4dcac 30%,#ffeac3 70%,transparent); }
+.pavilion::after { background:radial-gradient(ellipse 25% 44% at 50% 61%,#ffcf70aa,transparent); mix-blend-mode:screen; }
+.venue .primary { position:relative; overflow:hidden; }
+.venue .primary::after {
+  content:''; position:absolute; inset:-60% auto -60% -42%; width:35%; rotate:22deg;
+  background:linear-gradient(90deg,transparent,#ffefbf80,transparent);
+}
+/* Only the embroidered part of the garment catches the light. */
+.event-art::after {
+  content:''; pointer-events:none; position:absolute; inset:0; opacity:0;
+  background:linear-gradient(123deg,transparent 45%,#ffe8a2 50%,transparent 55%) 100% 0 / 350% 100%;
+  mix-blend-mode:screen; clip-path:polygon(57% 34%,68% 32%,84% 64%,94% 84%,70% 94%,42% 92%,48% 71%);
+  mask: url('/barat.webp') center / contain no-repeat;
+}
+#valima .event-art::after { mask-image:url('/valima.webp'); }
+
+@property --wash {
+  syntax:'<percentage>';
+  inherits:false;
+  initial-value:140%;
+}
+@keyframes wash {
+  from { --wash:0%; opacity:.05; }
+  to { --wash:140%; opacity:1; }
+}
+@keyframes burnish { from { filter:brightness(.67); } }
+@keyframes edge { 0% { opacity:0; mask-position:100% 0; } 38%,62% { opacity:.9; } 100% { opacity:0; mask-position:0 0; } }
+@keyframes quiet { from { opacity:.25; } }
+@keyframes appear { from { opacity:0; } }
+@keyframes lift { from { opacity:.5; translate:0 12px; } }
+@keyframes rule { from { scale:0 1; } }
+@keyframes separator { from { scale:1 0; } }
+@keyframes etch { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes trace { 0%,70% { opacity:1; } 100% { opacity:0; } }
+@keyframes carve { from { clip-path:inset(0 50%); } to { clip-path:inset(0); } }
+@keyframes open-flowers { from { clip-path:inset(100% 0 0); } to { clip-path:inset(0); } }
+@keyframes warm { from { filter:brightness(1.18) saturate(.42); } }
+@keyframes gleam { 0% { opacity:0; background-position:100% 0; } 48% { opacity:.55; } 100% { opacity:0; background-position:0 0; } }
+@keyframes candle { from { opacity:.15; } 60% { filter:drop-shadow(0 0 6px #ffd275) brightness(1.8); } }
+@keyframes drive { from { translate:-9px; opacity:.2; } }
+@keyframes focus-lens { from { scale:0; } }
+@keyframes settle-pin { from { translate:0 -8px; opacity:.5; } }
+@keyframes update-digit { from { translate:0 4px; opacity:.55; } }
+@media(prefers-reduced-motion:no-preference) {
+  .panel .stock { animation:burnish 1.2s ease-out; }
+  .fold .frame::after { animation:edge 1.5s ease-in-out; }
+  .fold .bouquet,.open-button:enabled .open-label { animation:quiet 1.05s ease-out; }
+  .gold-rule,.divider { transform-origin:center; }
+  .waiting:is(.portrait,.event-art),.waiting .pavilion,.waiting .gold-rule,
+  .waiting .pen,.waiting>.divider,.waiting>.chandelier,.waiting>.bouquet { opacity:0; }
+  .waiting:is(.blessing,.letter,article,footer)>:is(h2,.mood,blockquote,cite,[lang],p),
+  li.waiting svg { opacity:.55; }
+  .revealed>.gold-rule { animation:rule .7s ease-out both; }
+  .blessing.revealed [lang] { animation:quiet .9s .12s both; }
+  .blessing.revealed blockquote { animation:lift .8s .38s both; }
+  .blessing.revealed cite { animation:quiet .5s .83s both; }
+  .revealed>.divider { animation:carve .8s .85s both; }
+  .blessing.revealed .divider { animation-delay:1s; }
+  .portrait.revealed svg { animation:trace 1.65s both; }
+  .portrait.revealed path { stroke-dasharray:1; animation:etch 1.27s ease-in-out both; }
+  .portrait.revealed img,#valima .event-art.revealed img {
+    mask-image:radial-gradient(ellipse at 48% 41%,#000 calc(var(--wash) - 36%),transparent var(--wash)),
+      radial-gradient(ellipse at 62% 54%,#000 calc(var(--wash) - 53%),transparent calc(var(--wash) - 14%)),
+      linear-gradient(to right,transparent,black 2%,black 98%,transparent),
+      linear-gradient(transparent,black 1%,black 97%,transparent);
+    mask-composite:add,intersect,intersect;
+    animation:wash 1.67s .54s ease-out both,warm 1.7s .5s both;
+  }
+  .letter.revealed h2 { animation:lift .7s .42s both; }
+  .letter.revealed p:not(.signature) { animation:quiet .68s .58s both; }
+  .letter.revealed .pen,footer.revealed .pen { animation:etch 1.65s 1.08s linear both; }
+  .countdown.revealed h2,.countdown.revealed h3 { animation:quiet .72s both; }
+  .countdown.revealed p { animation:lift .65s .28s both; }
+  .countdown.revealed p+p::before { animation:separator .66s .46s both; }
+  .countdown.revealed b { animation:update-digit .32s ease-out; }
+  article.revealed::after,.event-art.revealed::before { animation:appear 1.35s both; }
+  .revealed>.chandelier { animation:quiet .85s both; }
+  .revealed .flame,li.revealed[data-icon=lantern] svg { animation:candle 1.2s both; }
+  article.revealed>.bouquet { animation:open-flowers 1.4s both; }
+  article.revealed>h2,article.revealed>.mood,article.revealed>.event-date { animation:lift .75s .14s both; }
+  article.revealed>.mood { animation-delay:.3s; }
+  article.revealed>.event-date { animation-delay:.46s; }
+  #barat .event-art.revealed img { animation:appear 1.05s .1s both; }
+  #valima .event-art.revealed img { animation:wash 1.45s .08s both; }
+  .event-art.revealed::after { animation:gleam 1.15s .68s both; }
+  li.revealed:is([data-icon=procession],[data-icon=dish],[data-icon=arch]) path { stroke-dasharray:1; animation:etch .76s both; }
+  li.revealed[data-icon=car] svg { animation:drive .7s both; }
+  li.revealed[data-icon=setting] svg { animation:appear .72s both; }
+  .lens { transform-origin:16px 18px; }
+  li.revealed .lens { animation:focus-lens .6s both; }
+  .venue.revealed h3,.venue.revealed address { animation:quiet .56s both; }
+  .venue.revealed address { animation-delay:.16s; }
+  .venue.revealed .primary::after { animation:glint .85s .5s; }
+  .daybreak .gold-rule { scale:var(--progress,1) 1; }
+  .daybreak svg { clip-path:inset(0 0 calc(100% - 100% * var(--progress,1))); }
+  .atlas.revealed .mount,.atlas .locations { animation:quiet .48s both; }
+  .mount[data-status=ready] .pin span { animation:settle-pin .52s ease-out both; }
+  .pin span { transition:box-shadow .45s; }
+  footer.revealed .pavilion { animation:appear 1.2s both; }
+  footer.revealed .pavilion::after { animation:appear 1.15s .37s both; }
+  footer.revealed h2,footer.revealed>p:not(.signature) { animation:quiet .83s .42s both; }
+  footer.revealed .pen { animation-delay:.8s; }
+  footer .seal.revealed { animation:appear .75s both; }
+  footer .seal.revealed .shine { animation:glint .92s .48s; }
+}

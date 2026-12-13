@@ -1,0 +1,37 @@
+export const openingSeconds = 3.8
+export const recoveryMs = openingSeconds * 1000 + 800
+export const motionQuery = '(prefers-reduced-motion: reduce)'
+const storageKey = 'invitation-opened-v1'
+
+export function skipCover() {
+  if (typeof window === 'undefined' || window.location.hash || window.scrollY > 0 || window.matchMedia?.(motionQuery).matches) return true
+  try { return window.sessionStorage.getItem(storageKey) === 'yes' }
+  catch { return false }
+}
+
+export function rememberOpening() {
+  try { window.sessionStorage.setItem(storageKey, 'yes') }
+  catch { /* Storage may be disabled in embedded browsers. */ }
+}
+
+export function guardOpening(complete: () => void) {
+  let done = false
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const cancel = () => {
+    done = true
+    clearTimeout(timer)
+  }
+  const finish = () => {
+    if (done) return
+    cancel()
+    complete()
+  }
+  return {
+    finish, cancel,
+    start(animate: () => void) {
+      if (done || timer !== undefined) return
+      timer = setTimeout(finish, recoveryMs)
+      try { animate() } catch { finish() }
+    },
+  }
+}
