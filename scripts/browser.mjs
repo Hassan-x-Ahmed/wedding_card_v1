@@ -11,9 +11,11 @@ const origin = 'http://127.0.0.1:4174'
 const errors = []
 const tile = await sharp({create:{ width:256, height:256, channels:3, background:'#f3ede2' }}).png().toBuffer()
 const checked = new Set()
+const gallery = {}
 const capture = async (name, bytes, width) => {
   if (!process.env.CARD_PROOFS) return
-  const b = await sharp(bytes).resize(width).jpeg({quality:74}).toBuffer()
+  if (/^(hero|share|invitation)/.test(name)) gallery[name] = bytes
+  const b = await sharp(bytes).resize(width).jpeg({quality:85}).toBuffer()
   for (const chunk of b.toString('base64').match(/.{1,3800}/g)) console.log('Proof ' + name + ' ' + chunk)
 }
 try {
@@ -82,7 +84,10 @@ try {
       return i.decode()
     })))
     if (card === 'all') {
-      await capture('interior', await page.screenshot({fullPage:true}), 265)
+      if (process.env.CARD_PROOFS) for (const section of ['nikah','barat','valima','our-beginning','blessing','footer','countdown']) {
+        const target = page.locator(section === 'footer' ? section : section === 'countdown' ? '.countdown' : '#' + section)
+        await capture(section.replace('-',''), await target.screenshot(), 280)
+      }
       await page.emulateMedia({ reducedMotion:'no-preference' })
       await page.goto(url + '#barat')
       await page.waitForFunction(() => document.activeElement?.id === 'barat')
@@ -98,6 +103,18 @@ try {
   }
   assert.equal(checked.size,4)
   assert.deepEqual(errors,[])
+  if (process.env.CARD_PROOFS) {
+    for (const [prefix,width,height,cols] of [['hero',390,844,4],['share',620,326,2],['invitation',360,500,4]]) {
+      const layers = []
+      for (const [i,key] of ['nikah','barat','valima','all'].entries()) {
+        const input = await sharp(gallery[prefix+key]).resize(width,height).png().toBuffer()
+        layers.push({input,left:16+(width+16)*(i%cols),top:16+(height+16)*Math.floor(i/cols)})
+      }
+      const w = 16+cols*(width+16)
+      const sheet = await sharp({create:{width:w,height:16+4/cols*(height+16),channels:3,background:'#36251f'}}).composite(layers).png().toBuffer()
+      await capture('sheet'+prefix,sheet,w)
+    }
+  }
 } finally {
   await browser.close()
   await server.close()
