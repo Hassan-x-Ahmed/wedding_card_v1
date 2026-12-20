@@ -2,7 +2,7 @@ import './nikah.css'
 
 const arch = 'M55 1620V600Q25 529 75 484Q44 384 147 339Q123 251 242 223Q235 166 379 176Q383 132 470 65'
 
-function Scene() {
+export default function NikahOpening() {
   return <>
     <div className="mihrab">
       {[0,1].map(i => <div key={i} className={'screen leaf-' + i}>
@@ -34,4 +34,5 @@ function animate(t: gsap.core.Timeline) {
     .to('.surround', { opacity:0, scale:1.065, duration:.69, ease:'power1.inOut' }, 1.59)
 }
 
-export default { Scene, animate, action:'Tap to reveal' }
+NikahOpening.animate = animate
+NikahOpening.action = 'Tap to reveal'

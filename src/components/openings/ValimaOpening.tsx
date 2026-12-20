@@ -1,6 +1,6 @@
 import './valima.css'
 
-function Scene() {
+export default function ValimaOpening() {
   return <>
     <div className="blush surface"/>
     <div className="envelope">
@@ -39,4 +39,5 @@ function animate(t: gsap.core.Timeline) {
     .to('.blush,.envelope', { opacity:0, duration:.49, ease:'power1.inOut' }, 2.07)
 }
 
-export default { Scene, animate, action:'Tap to unseal' }
+ValimaOpening.animate = animate
+ValimaOpening.action = 'Tap to unseal'

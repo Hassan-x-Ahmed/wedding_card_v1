@@ -2,7 +2,7 @@
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import sharp from 'sharp'
-import { mkdir, readdir, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { cards } from '../src/data/catalogue.ts'
 
@@ -32,7 +32,7 @@ try {
     }))
     const sheet = sharp({ create:{width:4*(width+8)+8,height:height+16,channels:3,background:'#25180f'} }).composite(frames)
     const frame = await sheet.png().toBuffer()
-    await writeFile(out + i + '.png',frame)
+    await writeFile(out + (i + fps) + '.png',frame)
     if ([0,24,39,49,58,77,110].includes(i)) {
       const jpg = await sharp(frame).jpeg({quality:86}).toBuffer()
       await writeFile(out + i + '.jpg',jpg)
@@ -43,6 +43,9 @@ try {
   await browser.close()
   await server.close()
 }
+for (let i=0; i<fps; i++) {
+  await copyFile(out + fps + '.png',out + i + '.png')
+  await copyFile(out + (115+fps) + '.png',out + (116+fps+i) + '.png')
+}
 execFileSync('ffmpeg',['-loglevel','error','-y','-framerate',String(fps),'-i',out+'%d.png',
-  '-vf','tpad=start_duration=1:start_mode=clone:stop_duration=1:stop_mode=clone',
   '-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-movflags','+faststart',out+'openings.mp4'])

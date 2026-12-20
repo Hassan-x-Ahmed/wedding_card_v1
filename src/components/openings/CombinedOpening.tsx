@@ -29,7 +29,7 @@ function Ribbon() {
   </svg>
 }
 
-function Scene() {
+export default function CombinedOpening() {
   return <>
     <div className="binding surface"/>
     <div className="folio-shadow"/>
@@ -59,4 +59,5 @@ function animate(t: gsap.core.Timeline) {
     .to('.board,.binding', { opacity:0, duration:.42 }, 2.41)
 }
 
-export default { Scene, animate, action:'Tap to open our story' }
+CombinedOpening.animate = animate
+CombinedOpening.action = 'Tap to open our story'

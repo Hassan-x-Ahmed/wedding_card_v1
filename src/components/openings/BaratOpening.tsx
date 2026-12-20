@@ -1,7 +1,7 @@
 import { couple } from '../../data/wedding'
 import './barat.css'
 
-function Scene() {
+export default function BaratOpening() {
   return <>
     {[0,1].map(i => <div className={'wing wing-' + i} key={i}>
       <div className="door-shadow"/>
@@ -43,4 +43,5 @@ function animate(t: gsap.core.Timeline) {
     .to('.motes i', { y:-36, x:(i:number) => i%2 ? 12 : -12, duration:.93 }, 1.56)
 }
 
-export default { Scene, animate, action:'Tap to enter' }
+BaratOpening.animate = animate
+BaratOpening.action = 'Tap to enter'

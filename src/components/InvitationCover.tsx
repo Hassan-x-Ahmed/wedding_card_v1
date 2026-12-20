@@ -4,14 +4,14 @@ import { occasion, wedding } from '../data/wedding'
 import { guardOpening, motionQuery, openingConfig } from '../opening'
 import { revealHero } from '../heroReveal'
 import './openings/cover.css'
-import opening from './openings/selected'
+import Opening from './openings/selected'
 
 const art = import.meta.env.BASE_URL + 'opening.webp'
 const timing = openingConfig[wedding.card]
 
 function unfold(release: () => void, finish: () => void) {
   const t = gsap.timeline({ paused:true, defaults:{ ease:'power2.out' } })
-  opening.animate(t)
+  Opening.animate(t)
   t.to('.prompt', { opacity:0, duration:.22 }, 0)
     .to('.matte', { opacity:0, duration:.8 }, timing.release - (wedding.card === 'valima' ? .82 : 1.32))
     .call(release, [], timing.release)
@@ -79,9 +79,9 @@ export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; o
     <div className="matte"/>
     <div className="stage">
       <img className="texture-source" alt="" src={art} fetchPriority="high" onError={guard.finish}/>
-      <opening.Scene/>
+      <Opening/>
       <button type="button" className="open-button" disabled={openingNow} aria-label={'Open ' + occasion + ' invitation'}>
-        <span className="prompt">{opening.action}</span>
+        <span className="prompt">{Opening.action}</span>
       </button>
     </div>
     <button className="skip" type="button" onClick={guard.finish}>Skip intro <span aria-hidden="true">›</span></button>
