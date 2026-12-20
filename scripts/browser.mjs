@@ -97,6 +97,9 @@ try {
     guest.setDefaultTimeout(8000)
     await guest.goto(url)
     await guest.locator('.texture-source').evaluate(e => e.decode())
+    assert.ok(await guest.locator('.surface').evaluateAll(nodes => nodes.length && nodes.every(el =>
+      getComputedStyle(el).backgroundImage.includes(document.querySelector('.texture-source').src)
+    )), 'Incorrect opening texture URL for ' + card)
     assert.equal(await guest.locator('main[inert]').count(), 1)
     await guest.locator('.skip').waitFor()
     for (const [width,height] of [[320,568],[375,667],[430,932],[768,1024],[1440,900],[844,390],[390,844]]) {

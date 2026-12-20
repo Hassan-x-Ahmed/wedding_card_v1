@@ -6,7 +6,8 @@ import { revealHero } from '../heroReveal'
 import './openings/cover.css'
 import Opening from './openings/selected'
 
-const art = import.meta.env.BASE_URL + 'opening.webp'
+// Relative CSS URLs resolve against the built assets directory, one level below the invitation.
+const art = new URL(import.meta.env.BASE_URL + 'opening.webp', document.baseURI).href
 const timing = openingConfig[wedding.card]
 
 function unfold(release: () => void, finish: () => void) {
@@ -54,6 +55,7 @@ export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; o
       onClear()
     }
     const open = () => guard.start(() => {
+      if (button.matches(':focus-visible')) root.querySelector<HTMLButtonElement>('.skip')?.focus({preventScroll:true})
       setOpening(true)
       context.add(() => unfold(release, guard.finish))
     })
@@ -70,7 +72,6 @@ export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; o
   }, [guard, onClear])
 
   useLayoutEffect(() => {
-    if (openingNow) cover.current?.querySelector<HTMLButtonElement>('.skip')?.focus({ preventScroll:true })
     return () => { if (openingNow) guard.cancel() }
   }, [openingNow, guard])
 

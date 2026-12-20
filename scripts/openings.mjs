@@ -21,6 +21,7 @@ try {
     await page.goto('http://127.0.0.1:4176/invite/'+dir+'/')
     await page.locator('.texture-source').evaluate(img => img.decode())
     await page.evaluate(() => document.fonts.ready)
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('.stage img')].map(i => i.decode())))
     pages[await page.locator('html').getAttribute('data-card')] = page
   }
   for (let i=0; i<=115; i++) {

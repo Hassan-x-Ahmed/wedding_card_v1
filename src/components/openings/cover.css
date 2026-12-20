@@ -7,6 +7,7 @@
 [data-card=barat] .cover { --board:#310309; }
 [data-card=valima] .cover { --board:#f2c9bb; --foil-ink:#13203a; }
 .cover.cleared { pointer-events:none; }
+.cover .skip:focus-visible { outline-width:2px; outline-offset:-4px; }
 .cover.cleared .skip { pointer-events:auto; color:#453020; background:#fff9ebdc; text-shadow:none; }
 .matte { position:absolute; inset:0; background:radial-gradient(ellipse,var(--board) 40%,#0004),var(--board); }
 [data-card=valima] .matte { background:#fbd2c2; }
