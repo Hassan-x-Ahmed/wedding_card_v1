@@ -1,0 +1,104 @@
+// Exercise the production output with no live map tile requests.
+import assert from 'node:assert/strict'
+import { readdir, readFile } from 'node:fs/promises'
+import { chromium } from 'playwright-core'
+import sharp from 'sharp'
+import { preview } from 'vite'
+
+const server = await preview({ configFile: false, appType: 'mpa', preview: { host: '127.0.0.1', port: 4174, strictPort: true } })
+const browser = await chromium.launch({channel:'chrome', headless:true})
+const origin = 'http://127.0.0.1:4174'
+const errors = []
+const tile = await sharp({create:{ width:256, height:256, channels:3, background:'#f3ede2' }}).png().toBuffer()
+const checked = new Set()
+const capture = async (name, bytes, width) => {
+  if (!process.env.CARD_PROOFS) return
+  const b = await sharp(bytes).resize(width).jpeg({quality:74}).toBuffer()
+  for (const chunk of b.toString('base64').match(/.{1,3800}/g)) console.log('Proof ' + name + ' ' + chunk)
+}
+try {
+  for (const folder of await readdir('dist/invite')) {
+    const dir = 'dist/invite/' + folder + '/'
+    const url = origin + '/invite/' + folder + '/'
+    const page = await browser.newPage({ reducedMotion: 'reduce', viewport:{ width:390, height:844 }, timezoneId:'America/New_York' })
+    page.on('pageerror', e => errors.push(e.message))
+    await page.clock.setFixedTime(new Date('2026-12-21T10:00:00Z'))
+    await page.route('https://tile.openstreetmap.org/**', r => r.fulfill({contentType:'image/png', body:tile}))
+    await page.goto(url)
+    await page.locator('.countdown').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    const card = await page.locator('html').getAttribute('data-card')
+    checked.add(card)
+    const ids = card === 'all' ? ['nikah','barat','valima'] : [card]
+    assert.deepEqual(await page.locator('article').evaluateAll(items => items.map(e => e.id)), ids)
+    assert.equal(await page.locator('.cover').count(), 0)
+    assert.equal(await page.locator('.atlas').count(), Number(card !== 'nikah'))
+    const save = await page.locator('.save-card').getAttribute('href')
+    assert.ok(save.endsWith('invitation-' + card + '.jpg'))
+    for (const prefix of ['share','invitation']) {
+      const bytes = await readFile(dir + prefix + '-' + card + '.jpg')
+      const {width,height} = await sharp(bytes).metadata()
+      assert.deepEqual([width,height], prefix === 'share' ? [1200,630] : [1080,1500])
+      await capture(prefix+card, bytes, prefix === 'share' ? 440 : 320)
+    }
+    await capture('hero'+card, await page.screenshot(), 320)
+    for (const [width,height] of [[320,568],[375,667],[430,932],[768,1024],[1440,900]]) {
+      await page.setViewportSize({width,height})
+      const metrics = await page.evaluate(() => {
+        const hero = document.querySelector('.hero')
+        const bounds = hero.getBoundingClientRect()
+        const copy = hero.querySelector('.hero-text').getBoundingClientRect()
+        return [document.documentElement.scrollWidth,Math.round(bounds.height),copy.left >= bounds.left && copy.right <= bounds.right]
+      })
+      assert.ok(metrics[0] <= width+1 && metrics[2], card + ' overflow at ' + width + ' ' + metrics)
+      console.log('Layout', card, width, height, metrics[1])
+    }
+    await page.setViewportSize({width:390,height:844})
+    await page.locator('.expand-art').click()
+    await page.locator('dialog[open]').waitFor()
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('dialog[open]').count(), 0)
+    if (card === 'all') for (const id of ids) {
+      await page.locator('.date-strip a[href="#' + id + '"]').click()
+      await page.waitForFunction(expected => document.activeElement.id === expected, id)
+    }
+    if (card !== 'nikah') {
+      await page.locator('.atlas').scrollIntoViewIfNeeded()
+      await page.locator('.mount[data-status="ready"]').waitFor({timeout:10000})
+      assert.equal(await page.locator('.pin').count(), card === 'all' ? 2 : 1)
+      if (card === 'all') {
+        await page.locator('.map-tabs button[aria-label^="Valima"]').click()
+        await page.locator('.locations .place').waitFor()
+        assert.match(await page.locator('.locations').innerText(), /Sapphire/)
+        await page.locator('.both').click()
+        assert.equal(await page.locator('.place').count(), 2)
+      } else {
+        assert.equal(await page.locator('address').count(),1)
+        assert.equal(await page.locator('.atlas .calendar-link').count(),1)
+      }
+    }
+    await page.evaluate(async () => Promise.all([...document.images].filter(i => !i.closest('dialog,.street')).map(i => {
+      i.loading='eager'
+      return i.decode()
+    })))
+    if (card === 'all') {
+      await capture('interior', await page.screenshot({fullPage:true}), 265)
+      await page.emulateMedia({ reducedMotion:'no-preference' })
+      await page.goto(url + '#barat')
+      await page.waitForFunction(() => document.activeElement?.id === 'barat')
+      await page.locator('footer').scrollIntoViewIfNeeded()
+      await page.waitForFunction(() => !document.querySelector('article.waiting'))
+      await page.locator('.replay').click()
+      await page.locator('.open-button').click()
+      await page.locator('.skip').click()
+      await page.locator('.cover').waitFor({state:'detached'})
+    }
+    await page.close()
+    console.log('Checked',card)
+  }
+  assert.equal(checked.size,4)
+  assert.deepEqual(errors,[])
+} finally {
+  await browser.close()
+  await server.close()
+}

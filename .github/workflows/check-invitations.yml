@@ -21,3 +21,6 @@ jobs:
         env:
           VITE_SITE_URL: https://example.invalid/
       - run: npm run lint
+      - run: npm run test:browser
+        env:
+          CARD_PROOFS: 'true'
