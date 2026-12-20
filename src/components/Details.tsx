@@ -104,11 +104,11 @@ export function Celebrations() {
     {wedding.nikah && <article id="nikah" className="ivory" tabIndex={-1}>
       <Bouquet className="top"/><Bouquet className="top mirror"/>
       <svg className="nikah-arch" viewBox="0 0 220 110" fill="none" stroke="currentColor" aria-hidden="true">
-        <path d="M10 100H210M44 100V78Q44 65 56 64Q69 65 69 78V100M151 100V78Q151 65 164 64Q176 65 176 78V100"/>
-        <path d="M74 100V62H146V100M71 58H149M75 55C60 30 99 32 110 12C121 32 160 30 145 55ZM110 12V6"/>
-        <path d="M90 100V86Q90 75 110 68Q130 75 130 86V100M82 55Q72 38 110 17Q148 38 138 55"/>
+        <path pathLength="1" d="M10 100H210M44 100V78Q44 65 56 64Q69 65 69 78V100M151 100V78Q151 65 164 64Q176 65 176 78V100"/>
+        <path pathLength="1" d="M74 100V62H146V100M71 58H149M75 55C60 30 99 32 110 12C121 32 160 30 145 55ZM110 12V6"/>
+        <path pathLength="1" d="M90 100V86Q90 75 110 68Q130 75 130 86V100M82 55Q72 38 110 17Q148 38 138 55"/>
         {[30, 190].map(x => <g key={x} transform={'translate(' + x + ' 0)'}>
-          <path d="M-5 100L-3 51H3L5 100M-7 51H7M-5 47Q-8 42 0 35Q8 42 5 47ZM0 35V29M-6 73H6"/>
+          <path pathLength="1" d="M-5 100L-3 51H3L5 100M-7 51H7M-5 47Q-8 42 0 35Q8 42 5 47ZM0 35V29M-6 73H6"/>
           <circle cy="28" r="1.3"/>
         </g>)}
         <path fill="currentColor" d="M111 1a4 4 0 1 0 4 4q-6 2-4-4Z"/>

@@ -15,7 +15,21 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
+          cache: npm
       - run: npm ci
+      - name: Report dependency status for production and developer tools
+        run: |
+          npm audit --omit=dev --json > /tmp/runtime-audit.json || true
+          npm audit --json > /tmp/tools-audit.json || true
+          node --input-type=commonjs <<'NODE'
+          for (const kind of ['runtime','tools']) {
+            const audit = require('/tmp/' + kind + '-audit.json')
+            console.log('Audit totals',kind,audit.metadata?.vulnerabilities)
+            for (const issue of Object.values(audit.vulnerabilities ?? {})) {
+              console.log('Audit package',kind,issue.name,issue.severity,JSON.stringify(issue.fixAvailable))
+            }
+          }
+          NODE
       - run: npm test
       - run: npm run build
         env:

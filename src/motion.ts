@@ -8,18 +8,55 @@ export function mountMotion() {
   const media = gsap.matchMedia()
   const seen = new WeakSet<Element>()
   media.add('(prefers-reduced-motion: no-preference)', () => {
+    let active = true
     const targets = main.querySelectorAll<HTMLElement>(
-      '.blessing,.portrait,.letter,.countdown,article,.event-art,li,.venue,.atlas,footer,footer .seal'
+      '.blessing,.portrait,.letter,.countdown,article,.nikah-art,.event-art,li,.venue,.atlas,footer,footer .seal'
     )
+    // A fragment jump should land on finished stationery, even on a slow device.
+    const finish = (element: HTMLElement) => {
+      seen.add(element)
+      element.classList.remove('waiting', 'revealed')
+    }
+    const jump = () => {
+      const target = document.getElementById(location.hash.slice(1))
+      if (!target) return
+      const scope = target.closest('article,section,header,footer') ?? target
+      targets.forEach(node => {
+        if (scope.contains(node) || node.getBoundingClientRect().bottom <= 0) finish(node)
+      })
+    }
+    jump()
+    window.addEventListener('hashchange', jump)
     for (const trigger of targets) {
       if (seen.has(trigger)) continue
-      const reveal = () => {
+      const start = trigger.matches('.event-art,.nikah-art') ? 90
+        : trigger.matches('.portrait,.letter,li,footer .seal') ? 88
+        : trigger.matches('.blessing') ? 82 : 85
+      if (trigger.getBoundingClientRect().top < window.innerHeight * start / 100) {
+        finish(trigger)
+        continue
+      }
+      trigger.classList.add('waiting')
+      const show = () => {
+        if (!active || seen.has(trigger)) return
+        if (trigger.getBoundingClientRect().bottom <= 0) return finish(trigger)
         seen.add(trigger)
         trigger.classList.remove('waiting')
-        if (trigger.getBoundingClientRect().bottom > 0) trigger.classList.add('revealed')
+        trigger.classList.add('revealed')
       }
-      if (trigger.getBoundingClientRect().top > window.innerHeight * .84) trigger.classList.add('waiting')
-      ScrollTrigger.create({ trigger, start: 'top 84%', once: true, onEnter: reveal, onLeave: reveal })
+      const reveal = (self: ScrollTrigger) => {
+        if (seen.has(trigger)) return
+        if (Math.abs(self.getVelocity()) > 2400) return finish(trigger)
+        const image = trigger.querySelector<HTMLImageElement>(':scope > img, :scope > .pavilion img')
+        if (!image?.decode) return show()
+        // Never hide information while waiting for lazy artwork.
+        image.loading = 'eager'
+        const fallback = window.setTimeout(() => { if (active) finish(trigger) }, 950)
+        image.decode().then(show, () => { if (active) finish(trigger) })
+          .finally(() => window.clearTimeout(fallback))
+      }
+      ScrollTrigger.create({ trigger, start: 'top ' + start + '%', once: true,
+        onEnter: reveal, onLeave: () => finish(trigger) })
     }
     // Hold the furthest point reached so scrolling back never erases an illustration.
     for (const node of main.querySelectorAll<HTMLElement>('.thread,.daybreak')) {
@@ -42,6 +79,8 @@ export function mountMotion() {
     const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ScrollTrigger.refresh())
     size?.observe(main)
     return () => {
+      active = false
+      window.removeEventListener('hashchange', jump)
       size?.disconnect()
       targets.forEach(node => node.classList.remove('waiting', 'revealed'))
       main.querySelectorAll<HTMLElement>('.thread,.daybreak').forEach(node => node.style.removeProperty('--progress'))

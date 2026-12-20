@@ -31,7 +31,7 @@
 #valima::after { z-index:-1; background:radial-gradient(ellipse 45% 140px at 50% 100px,#fffefa,transparent); }
 .daybreak {
   height:136px; margin-inline:-6.8182%; display:grid; place-items:center; position:relative;
-  background:linear-gradient(#15100d,#412a1c 28%,#926339 49%,#e5c89b 68%,#fbf7ed 98%);
+  background:linear-gradient(#220f15,#50262a 28%,#a96949 49%,#ebcbab 68%,#fff9f1 98%);
   color:#ebc987;
 }
 @media(min-width:810px) { .daybreak { margin-inline:-8.1395%; } }
@@ -45,11 +45,17 @@
   background:linear-gradient(90deg,transparent,#ffefbf80,transparent);
 }
 /* Only the embroidered part of the garment catches the light. */
-.event-art::after {
+.event-art::after,.silk {
   content:''; pointer-events:none; position:absolute; inset:0; opacity:0;
   background:linear-gradient(123deg,transparent 45%,#ffe8a2 50%,transparent 55%) 100% 0 / 350% 100%;
-  mix-blend-mode:screen; clip-path:polygon(57% 34%,68% 32%,84% 64%,94% 84%,70% 94%,42% 92%,48% 71%);
-  mask: var(--silhouette) center / contain no-repeat;
+  mix-blend-mode:screen;
+}
+.event-art::after,.event-art .silk { mask:var(--silhouette) center / contain no-repeat; }
+#barat .event-art::after { clip-path:polygon(55% 49%,61% 53%,69% 53%,90% 80%,84% 91%,50% 97%,39% 88%); }
+#barat .silk { clip-path:polygon(24% 17%,43% 19%,38% 30%,32% 34%,17% 26%,14% 34%,24% 39%,31% 39%,27% 46%,37% 43%,41% 46%,36% 68%,11% 66%); }
+#valima .event-art::after { clip-path:polygon(50% 56%,72% 54%,86% 82%,78% 94%,43% 96%); }
+#valima .silk { clip-path:ellipse(8% 4% at 55% 42%); }
+.portrait .silk { clip-path:polygon(20% 31%,30% 27%,46% 32%,45% 45%,24% 45%,14% 63%,42% 60%,44% 87%,54% 64%,61% 69%,73% 67%,73% 49%,85% 56%,84% 95%,52% 96%,14% 94%); 
 }
 
 @property --wash {
@@ -72,7 +78,7 @@
 @keyframes trace { 0%,70% { opacity:1; } 100% { opacity:0; } }
 @keyframes carve { from { clip-path:inset(0 50%); } to { clip-path:inset(0); } }
 @keyframes open-flowers { from { clip-path:inset(100% 0 0); } to { clip-path:inset(0); } }
-@keyframes warm { from { filter:brightness(1.18) saturate(.42); } }
+@keyframes settle-art { from { opacity:.15; scale:.97; } }
 @keyframes gleam { 0% { opacity:0; background-position:100% 0; } 48% { opacity:.55; } 100% { opacity:0; background-position:0 0; } }
 @keyframes candle { from { opacity:.15; } 60% { filter:drop-shadow(0 0 6px #ffd275) brightness(1.8); } }
 @keyframes drive { from { translate:-9px; opacity:.2; } }
@@ -84,41 +90,58 @@
   .fold .frame::after { animation:edge 1.5s ease-in-out; }
   .fold .bouquet,.open-button:enabled .open-label { animation:quiet 1.05s ease-out; }
   .gold-rule,.divider { transform-origin:center; }
-  .waiting:is(.portrait,.event-art),.waiting .pavilion,.waiting .gold-rule,
-  .waiting .pen,.waiting>.divider,.waiting>.chandelier,.waiting>.bouquet { opacity:0; }
+  .waiting:is(.portrait,.event-art,.nikah-art),.waiting .pavilion,.waiting .gold-rule,
+  .waiting .nikah-arch,.waiting .pen,.waiting>.divider,.waiting>.chandelier,.waiting>.bouquet { opacity:0; }
   .waiting:is(.blessing,.letter,article,footer)>:is(h2,.mood,blockquote,cite,[lang],p),
-  li.waiting svg { opacity:.55; }
+  li.waiting svg { opacity:.74; }
   .revealed>.gold-rule { animation:rule .7s ease-out both; }
   .blessing.revealed [lang] { animation:quiet .9s .12s both; }
   .blessing.revealed blockquote { animation:lift .8s .38s both; }
   .blessing.revealed cite { animation:quiet .5s .83s both; }
   .revealed>.divider { animation:carve .8s .85s both; }
   .blessing.revealed .divider { animation-delay:1s; }
-  .portrait.revealed svg { animation:trace 1.65s both; }
-  .portrait.revealed path { stroke-dasharray:1; animation:etch 1.27s ease-in-out both; }
-  .portrait.revealed img,#valima .event-art.revealed img {
+  .portrait.revealed svg { animation:trace 1s both; }
+  .portrait.revealed path { stroke-dasharray:1; animation:etch .8s ease-in-out both; }
+  .portrait.revealed img,.nikah-art.revealed img,#valima .event-art.revealed img {
     mask-image:radial-gradient(ellipse at 48% 41%,#000 calc(var(--wash) - 36%),transparent var(--wash)),
       radial-gradient(ellipse at 62% 54%,#000 calc(var(--wash) - 53%),transparent calc(var(--wash) - 14%)),
       linear-gradient(to right,transparent,black 2%,black 98%,transparent),
       linear-gradient(transparent,black 1%,black 97%,transparent);
     mask-composite:add,intersect,intersect;
-    animation:wash 1.67s .54s ease-out both,warm 1.7s .5s both;
+    animation:wash 1.15s .38s ease-out both;
   }
   .letter.revealed h2 { animation:lift .7s .42s both; }
   .letter.revealed p:not(.signature) { animation:quiet .68s .58s both; }
-  .letter.revealed .pen,footer.revealed .pen { animation:etch 1.65s 1.08s linear both; }
+  :is(.letter,footer).revealed .pen { animation:etch .65s .8s linear both; }
+  :is(.letter,footer).revealed .pen:nth-child(2) { animation-duration:.23s; animation-delay:1.51s; }
+  :is(.letter,footer).revealed .pen:last-child { animation-duration:.62s; animation-delay:1.82s; }
   .countdown.revealed h2,.countdown.revealed h3 { animation:quiet .72s both; }
   .countdown.revealed p { animation:lift .65s .28s both; }
   .countdown.revealed p+p::before { animation:separator .66s .46s both; }
   .countdown.revealed b { animation:update-digit .32s ease-out; }
   article.revealed::after,.event-art.revealed::before { animation:appear 1.35s both; }
   .revealed>.chandelier { animation:quiet .85s both; }
-  .revealed .flame,li.revealed[data-icon=lantern] svg { animation:candle 1.2s both; }
+  .revealed .flame,li.revealed[data-icon=lantern] svg { animation:candle 1s .2s both; }
+  .revealed .candle-row+.candle-row .flame { animation-delay:.35s; }
+  .revealed .candle-row>path:nth-child(2) { animation:quiet .6s .8s both; }
+  #barat.revealed::after { animation:appear .9s .5s both; }
+  .revealed .nikah-arch path:not([fill]) { stroke-dasharray:1; animation:etch 1.1s ease-out both; }
+  .revealed .nikah-arch path[fill] { animation:candle .8s .65s both; }
+  .portrait.revealed .silk { animation:gleam 1s 1.18s both; }
+  .event-art.revealed .silk { animation:gleam .95s .76s both; }
+  #valima .event-art.revealed .silk { animation-delay:1.1s; }
+  #valima.revealed>.bouquet { animation-duration:1.65s; }
+  li.revealed :is(time,h4) { animation:quiet .56s both; }
+  .hero:not(:target) .date-strip a { animation:lift .56s both; }
+  main:not([inert]) .date-strip a:nth-child(2) { animation-delay:.12s; }
+  main:not([inert]) .date-strip a:nth-child(3) { animation-delay:.24s; }
+  main[inert] .hero .date-strip a { animation:none; }
+  main:not([inert]) .date-strip a+a::before { animation:separator .65s both; }
   article.revealed>.bouquet { animation:open-flowers 1.4s both; }
   article.revealed>h2,article.revealed>.mood,article.revealed>.event-date { animation:lift .75s .14s both; }
   article.revealed>.mood { animation-delay:.3s; }
   article.revealed>.event-date { animation-delay:.46s; }
-  #barat .event-art.revealed img { animation:appear 1.05s .1s both; }
+  #barat .event-art.revealed img { animation:settle-art 1.05s .1s both; }
   #valima .event-art.revealed img { animation:wash 1.45s .08s both; }
   .event-art.revealed::after { animation:gleam 1.15s .68s both; }
   li.revealed:is([data-icon=procession],[data-icon=dish],[data-icon=arch]) path { stroke-dasharray:1; animation:etch .76s both; }
@@ -131,13 +154,12 @@
   .venue.revealed .primary::after { animation:glint .85s .5s; }
   .daybreak .gold-rule { scale:var(--progress,1) 1; }
   .daybreak svg { clip-path:inset(0 0 calc(100% - 100% * var(--progress,1))); }
-  .atlas.revealed .mount,.atlas .locations { animation:quiet .48s both; }
+  .atlas.revealed .mount,.atlas .locations { animation:quiet .25s both; }
   .mount[data-status=ready] .pin span { animation:settle-pin .52s ease-out both; }
   .pin span { transition:box-shadow .45s; }
   footer.revealed .pavilion { animation:appear 1.2s both; }
   footer.revealed .pavilion::after { animation:appear 1.15s .37s both; }
   footer.revealed h2,footer.revealed>p:not(.signature) { animation:quiet .83s .42s both; }
-  footer.revealed .pen { animation-delay:.8s; }
   footer .seal.revealed { animation:appear .75s both; }
-  footer .seal.revealed .shine { animation:glint .92s .48s; }
+  footer .seal.revealed .shine { animation:glint .92s 1.18s; }
 }

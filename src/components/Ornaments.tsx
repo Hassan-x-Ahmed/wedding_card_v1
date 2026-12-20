@@ -35,7 +35,7 @@ export function Chandelier({ small = false }: { small?: boolean }) {
     <path d="M75 0V113M71 28h8l-4 9ZM60 57Q75 53 75 38Q75 53 90 57Z M65 60H85M75 60Q54 80 75 101Q96 80 75 60Z M75 62Q65 80 75 96Q85 80 75 62Z M60 109Q75 104 90 109L75 125Z"/>
     {[1,-1].map(d => <g key={d} transform={`translate(75 0) scale(${d} 1)`}>
       <path d="M0 49Q17 88 58 87M0 51Q17 99 58 87M0 51Q17 94 58 87M0 67Q14 109 42 92M0 75Q10 117 27 103" strokeDasharray="1 2" strokeWidth="2"/>
-      {[0,1,2].map(i => <g key={i} transform={`translate(0 ${i*9}) scale(${1-i*.26} ${1-i*.06})`}>
+      {[0,1,2].map(i => <g key={i} className="candle-row" transform={`translate(0 ${i*9}) scale(${1-i*.26} ${1-i*.06})`}>
         <path d="M1 104C26 80 23 122 48 110C65 102 44 90 43 99Q42 104 48 102M49 110Q63 105 58 88M50 88h16l-8 6Z M56 88V74h4v14M58 73q-6-2 0-11 6 9 0 11" />
         <path d="M56 107v14l-3 6 3 5 3-5-3-6M33 111v11l-3 6 3 5 3-5-3-6M56 114Q46 133 33 117" strokeWidth="1.25"/>
         <ellipse cx="58" cy="69" rx="1.8" ry="4" className="flame"/>
