@@ -54,3 +54,14 @@ export function calendar(data: Celebration, now: number) {
     'END:VEVENT', 'END:VCALENDAR', '',
   ].map(fold).join('\r\n')
 }
+
+// Count calendar days in Karachi without implying a start time for the Nikah.
+export function invitationCountdown(now: number, data = wedding) {
+  if (data.nikah) {
+    const midnight = Date.parse(data.nikah.date + 'T00:00:00+05:00')
+    const days = Math.ceil((midnight - now) / 86400000)
+    if (days >= 0) return { kind: 'date' as const, days: Math.max(0, days) }
+  }
+  const next = countdown(now, data.events)
+  return next && { kind: 'timed' as const, ...next }
+}

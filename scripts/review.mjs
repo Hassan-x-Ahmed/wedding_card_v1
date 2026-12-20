@@ -11,7 +11,7 @@ const mime = {
 }
 const server = createServer(async (req, res) => {
   const path = req.url.split('?')[0]
-  const file = path === '/' ? 'index.html' : path.slice(1)
+  const file = path.slice(1) + (path.endsWith('/') ? 'index.html' : '')
   const type = mime[extname(file)]
   if (!type || !/^[\w./-]+$/.test(file) || file.includes('..') || file.startsWith('/')) {
     res.writeHead(404).end()

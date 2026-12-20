@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node scripts/prerender.mjs",
+    "dev:nikah": "node scripts/cards.mjs dev nikah",
+    "dev:barat": "node scripts/cards.mjs dev barat",
+    "dev:valima": "node scripts/cards.mjs dev valima",
+    "build": "tsc -b && node scripts/cards.mjs build",
+    "links": "node scripts/cards.mjs links",
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test tests/*.test.mjs"

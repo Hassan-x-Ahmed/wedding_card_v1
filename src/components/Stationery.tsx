@@ -1,4 +1,4 @@
-import { wedding, couple } from '../data/wedding'
+import { celebrations, wedding, couple, occasion, single } from '../data/wedding'
 import { dates } from '../data/venues'
 import { Engraving, Divider } from './Engraving'
 import { Seal } from './Ornaments'
@@ -9,14 +9,15 @@ export function InvitationHero() {
     <div className="hero-text">
       <p className="families">Together with their families</p>
       <h1 id="couple" tabIndex={-1}>{wedding.names[0]} <em>&amp;</em> {wedding.names[1]}</h1>
-      <p className="invite">Request the pleasure of your company<br/> as they begin their journey together.</p>
+      <p className="invite">{single ? <>Invite you to join them<br/> for their {occasion}.</> :
+        <>Request the pleasure of your company<br/> as they begin their journey together.</>}</p>
       <div className="date-group">
         <Divider/>
         <p className="dates">{dates()}</p>
         <p className="city">{wedding.city}, Pakistan</p>
         <nav className="shortcuts" aria-label="Celebrations">
-          {wedding.events.map(e => <a key={e.id} href={'#' + e.id}>{e.name}</a>)}
-          <a href="#venue">Venues</a>
+          {celebrations().map(e => <a key={e.id} href={'#' + e.id}>{e.name}</a>)}
+          {single && wedding.events.length > 0 && <a href="#venue">Venue</a>}
         </nav>
         <a className="explore" href="#blessing" aria-label="Continue to the blessing">
           <svg width="17" height="22" viewBox="0 0 17 22" fill="none" stroke="currentColor" aria-hidden="true">
@@ -58,9 +59,9 @@ export function Note() {
   if (!wedding.note) return null
   return <section className="note ivory" id="our-beginning" tabIndex={-1} aria-label="Our beginning">
     <figure className="portrait">
-      <img width="1050" height="1312" loading="lazy" decoding="async"
-        alt="Ammar and Areej in their Barat outfits beneath a golden jasmine arch"
-        src={import.meta.env.BASE_URL + 'together.webp'}/>
+      <img width="1122" height="1402" loading="lazy" decoding="async"
+        alt="A faceless portrait of Ammar and Areej in embroidered wedding attire beneath a golden jasmine arch"
+        src={import.meta.env.BASE_URL + 'together.png'}/>
       <svg viewBox="0 0 1122 1402" aria-hidden="true" stroke="currentColor" fill="none" strokeWidth="3">
         <path pathLength="1" d={jasmineArch}/>
         <path pathLength="1" d={jasmineArch} transform="translate(1122 0) scale(-1 1)"/>

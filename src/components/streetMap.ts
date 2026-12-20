@@ -36,7 +36,7 @@ export function createMap(
   })
   const markers = venues.map(event => {
     const content = document.createElement('span')
-    const icon = document.querySelector('.map-tabs button[aria-label^="' + event.name + '"] svg')
+    const icon = document.querySelector('.marker-source svg, .map-tabs button[aria-label^="' + event.name + '"] svg')
     if (icon) content.appendChild(icon.cloneNode(true))
     const name = document.createElement('b')
     name.textContent = event.name

@@ -1,44 +1,39 @@
-# Ammar & Areej | Our Beginning
+# Ammar & Areej
 
-A two-day wedding invitation with a live Karachi map. This edition includes a 3.8-second gatefold, a jasmine-arch portrait, signed note, and illustrated timelines. The design review and videos below document the earlier V2 layout.
+Four invitations share a gatefold, a faceless portrait, a blessing and a signed note. Each page has its own HTML, browser bundle, countdown and sharing text. Only the combined invitation lists all three celebrations.
 
-[Design review](docs/review.html) · [Opening](docs/opening.mp4) · [Full walkthrough](docs/walkthrough.mp4) · [Verification](VERIFICATION.md) · [Sources](ASSETS.md)
+| Invitation | Karachi date and time | Run locally |
+| --- | --- | --- |
+| Nikah | Saturday 9 January 2027, time and venue to follow | `npm run dev:nikah` |
+| Barat | Thursday 14 January 2027, 8–10 PM | `npm run dev:barat` |
+| Valima | Saturday 16 January 2027, 2–4 PM | `npm run dev:valima` |
+| All three | Nikah, Barat and Valima | `npm run dev` |
 
-## Run locally
+Use Node 24. Run `npm ci` once, then use the Vite URL printed by a development command. Opening the source HTML directly skips the TypeScript build.
 
-With Node 24 or later, run the following from the project folder.
+## Check all four invitations
 
 ```sh
-npm ci
 npm test
 npm run lint
 npm run build
 npm run preview
 ```
 
-After building, run `node scripts/review.mjs` to serve `dist/` on localhost. The street map needs internet access. A selectable diagram plots the two venue locations when tiles are unavailable or the standalone HTML preview is opened from disk. The directions links open Google Maps.
+The build checks the prerendered HTML, event dates, venue details, JS bundles, calendar links and artwork for each invitation. The root and 404 pages point guests back to their message. Use the four URLs printed by the local build or run `npm run links`. Local preview defaults to port 4173. The first local build or links command creates a random key in the ignored file `.invite-seed.local` unless you supply `INVITE_SEED`.
 
-For development use `npm run dev`. For a future public build, set `VITE_SITE_URL` to the full HTTPS site URL with its base path. This supplies absolute Open Graph URLs and Vite's asset base. With no URL configured, the site uses relative paths. The production build prerenders both events and the venue addresses into the HTML.
+## One Netlify site
 
-## Review links
+1. Set the site's build variable `INVITE_SEED` to a stable random value of at least 32 characters. To use your locally generated paths, use the contents of `.invite-seed.local`. Keep it out of Git. Changing the seed changes all four links.
+2. The included `netlify.toml` sets Node 24, runs `npm run build` and publishes `dist`. Netlify supplies the domain. Set `VITE_SITE_URL` only to override it.
+3. To print the shareable URLs locally, use the same seed and set `VITE_SITE_URL` to the deployed HTTPS origin in `.env.local`, then run `npm run links`. Open each full link before sharing it. Use the trailing slash.
 
-| Fragment | Destination |
-| --- | --- |
-| Bare URL | First visit opens the gatefold. Reduced motion and previous visits in the same tab skip it. |
-| `#blessing` | Bismillah and verse |
-| `#our-beginning` | Portrait and signed note |
-| `#events`, `#barat`, `#valima` | Celebration schedules |
-| `#barat-venue`, `#valima-venue` | Address and actions for the requested day |
-| `#venue` | Overview with both venues |
-| `#map-barat`, `#map-valima` | Individual venue selection and street map |
+Paths have the form `/invite/<code>/`. They prevent casual browsing between cards. Anyone who has a link can forward it. The public source includes the dates and venue information. The sharing image is the A|A monogram, with event-specific titles and dates. Social apps may cache their previews.
 
 ## Editing
 
-- `src/components/InvitationCover.tsx` controls the seal and panel timing. Scroll access returns at 2.05 seconds. The rest of the sequence is decorative.
-- `src/motion.ts` registers one-time entrances and scroll progress. `src/motion.css` defines the artwork and keyframes. Reduced motion and JavaScript-free views display the finished layout.
-
-- `src/data/wedding.ts` owns the names, optional note, events, timezone, coordinates, original pins, verified place IDs and optional RSVP. Use offset-qualified dates in ascending order. The first scheduled item starts each celebration. The confirmed end controls rollover and calendar duration.
-- `src/data/timing.ts` handles countdown and UTC iCalendar generation. `src/data/venues.ts` owns map fragments and date formatting.
-- `src/components/VenueMap.tsx` keeps selections, accessible controls and the address fallback independent of the lazy Leaflet map in `streetMap.ts`. Production tiles are requested only near the section.
-- `public/share.jpg` is the dedicated 1200 × 630 preview. Update the artwork if names, dates or city change.
-- See [asset and map terms](ASSETS.md) before deploying. No deployment, invitations or chargeable services are configured.
+- `src/data/catalogue.ts` holds the names, event details and card selection. Vite injects the selected record through `src/data/selection.ts` at build time.
+- The Nikah currently has a date only. The countdown shows whole calendar days, then “Today” for the Karachi date. No placeholder map, time or calendar file is generated. When confirmed, add the timed schedule, end and venue to the event model and replace the date-only section.
+- `src/data/timing.ts` controls countdown and UTC calendar files. Timed events start with the first schedule item and end at their confirmed end time.
+- The interactive map loads near the venue section. Google Maps directions remain available with scripts disabled. See [asset and map notes](ASSETS.md).
+- `docs/` and `VERIFICATION.md` are historical captures and checks for the earlier design. They are excluded from the deployment.

@@ -8,9 +8,9 @@ All source references below refer to [the original project at 9d15d91](https://g
 - `public/paper-texture.webp` is the supplied paper grain, fitted once to each print surface.
 - `public/pavilion.webp` isolates the pavilion from `thank-you.webp` at x 326, y 987, width 372, height 265. The closing copy is live HTML.
 - `src/components/Engraving.tsx` and `Ornaments.tsx` contain original linework, including the arch, jasmine, chandeliers and seven schedule illustrations. The clasp uses CSS lighting around the existing monogram. `public/lattice.svg` supplies the blind impression. No real-property illustration was attempted.
-- `public/together.webp` is the approved jasmine-arch portrait of Ammar and Areej, illustrated with OpenAI image generation and optimized to 1050 × 1312 WebP. The source photographs are excluded from the project.
+- `public/together.png` is the faceless edit of the gold jasmine-arch portrait, created with OpenAI image generation. The source photographs are excluded from the project.
 - `public/barat.webp` and `public/valima.webp` are the approved faceless illustrations for the two celebrations. Both were created with OpenAI image generation using the couple's outfit references and optimized to transparent 720 × 900 WebP images.
-- `public/share.jpg` uses a separately drawn shallow arch, the original monogram and a typeset date and names. The favicon is a drawn SVG. The comparison captures, name studies and recordings in `docs/` are local browser renders. Map views retain OpenStreetMap attribution.
+- Invitation links use the A|A monogram and a separate title and description for each card. The favicon is a drawn SVG. The comparison captures, name studies and recordings in `docs/` are local browser renders. Map views retain OpenStreetMap attribution.
 
 ## Local fonts
 

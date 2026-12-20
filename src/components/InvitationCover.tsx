@@ -1,3 +1,4 @@
+import { occasion, single, wedding } from '../data/wedding'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import { guardOpening, motionQuery, openingSeconds } from '../opening'
@@ -88,7 +89,7 @@ export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; o
     return () => { if (opening) guard.cancel() }
   }, [opening, guard])
 
-  return <div className="cover" tabIndex={-1} ref={cover} role="dialog" aria-modal="true" aria-label="Wedding invitation">
+  return <div className="cover" tabIndex={-1} ref={cover} role="dialog" aria-modal="true" aria-label={occasion + ' invitation'}>
     <div className="fold">
       <div className="shadow left"/><div className="shadow right"/>
       {['left', 'right'].map(side => <div key={side} className={'panel ' + side}>
@@ -96,14 +97,16 @@ export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; o
       </div>)}
       <div className="seam" aria-hidden="true"/>
       <div className="invitation-control">
-        <p className="cover-copy">An invitation to celebrate our forever</p>
+        <p className="cover-copy">{single ? 'An invitation to our ' + occasion : 'An invitation to celebrate our forever'}</p>
         <button type="button" className="open-button" disabled={opening} aria-label="Open invitation">
           <Seal/>
           <span className="cover-copy open-label"><span>Unfold invitation</span><span>Tap to unfold</span></span>
         </button>
         <div className="cover-copy shortcuts" inert={opening}>
           <button type="button" onClick={guard.finish}>View details</button>
-          <a href="#venue">Venues</a>
+          {wedding.events.length > 0
+            ? <a href="#venue">{single ? 'Venue' : 'Venues'}</a>
+            : <a href="#nikah">Nikah date</a>}
         </div>
       </div>
       {opening && <button className="skip" type="button" onClick={guard.finish}>Skip</button>}

@@ -261,3 +261,27 @@ footer .seal { --clasp:78px; margin:10px auto; }
   .open-button { display:flex; gap:15px; }
 }
 @media(prefers-reduced-motion:reduce) { .replay { display:none; } .shine { animation:none; } }
+
+/* Single invitations carry the palette of their celebration into the opening. */
+[data-card="nikah"] { --espresso:#192f27; --raised:#344d40; --ink:#263f34; --bronze:#546241; }
+[data-card="valima"] { --espresso:#121e36; --raised:#354567; --ink:#232e49; --ivory:#fff7f1; --bronze:#784c48; }
+[data-card="barat"] { --espresso:#1e0f10; --raised:#542026; --ink:#471e1c; }
+[data-card]:not([data-card="all"]) .panel .stock {
+  background:radial-gradient(ellipse at 35% 20%,var(--raised),var(--espresso) 83%);
+}
+[data-card] .stock .finial { background:var(--espresso); }
+[data-card="barat"] #barat { padding-bottom:42px; }
+[data-card="valima"] #valima { background:radial-gradient(ellipse at top,#fffdf8,#fbede9); }
+#nikah {
+  padding:clamp(40px,7vw,74px) 7%;
+  background:radial-gradient(ellipse at 50% 36%,#fffdf3 20%,#f4f2e5 68%,#e1e7d9);
+  color:#284939; --line:#997433; --text:#354d3e;
+}
+.nikah-arch { width:clamp(150px,36vw,240px); color:#957038; margin:0 auto 18px; stroke-width:1.35; }
+#nikah .mood { text-wrap:balance; }
+#nikah .event-date { font:500 clamp(24px,5.6vw,32px)/1.2 var(--display); text-wrap:balance; }
+.nikah-note { max-width:32ch; margin:20px auto 0; text-wrap:balance; line-height:1.7; }
+.hero .shortcuts { flex-wrap:wrap; }
+[data-card="all"] .hero .shortcuts>* { padding-inline:clamp(6px,2.2vw,13px); }
+[data-card="all"] .hero .shortcuts>*+*::before { left:clamp(-13px,-2.2vw,-6px); }
+[data-card="all"] .dates { font-size:clamp(21px,6.25vw,32px); }

@@ -15,10 +15,9 @@ try {
   const { VenueMap } = await server.ssrLoadModule('/src/components/VenueMap.tsx')
   const markup = renderToStaticMarkup(h('main', null, h(InvitationHero),
     h('div', { className: 'spread' }, h(Blessing), h(Note), h(Celebrations), h(VenueMap, { staticOnly:true }), h(Closing))))
-  const page = await readFile('dist/index.html', 'utf8')
-  const base = server.config.base
-  const fallback = markup.replaceAll('src="' + base, 'src="' + (base === '/' ? './' : base))
-  await writeFile('dist/index.html', page.replace('<div id="root"></div>', () => '<div id="root">' + fallback + '</div>'))
+  const page = await readFile(process.env.INVITE_OUTPUT + '/index.html', 'utf8')
+  const fallback = markup.replaceAll('src="/', 'src="./').replaceAll('url(/', 'url(./')
+  await writeFile(process.env.INVITE_OUTPUT + '/index.html', page.replace('<div id="root"></div>', () => '<div id="root">' + fallback + '</div>'))
 } finally {
   await server.close()
 }

@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { wedding, eventTime, longDate, directions } from '../src/data/wedding.ts'
-import { countdown, calendar } from '../src/data/timing.ts'
+import { invitationFor } from '../src/data/catalogue.ts'
+import { wedding, eventTime, longDate, directions, celebrations, metadata } from '../src/data/wedding.ts'
+import { countdown, calendar, invitationCountdown } from '../src/data/timing.ts'
 import { selectedVenue, mapHash, dates } from '../src/data/venues.ts'
 import { guardOpening } from '../src/opening.ts'
 
@@ -41,7 +42,7 @@ for (const [boundary, expected] of [
 }
 
 test('map hash, dated labels and venue identity stay in sync', () => {
-  assert.equal(dates(), '14 & 16 January 2027')
+  assert.equal(dates(), '9, 14 & 16 January 2027')
   assert.equal(mapHash(), '#venue')
   for (const hash of ['#venue', '#events', '#unknown', '#map-unknown']) assert.equal(selectedVenue(hash), undefined)
   assert.equal(selectedVenue('#map-barat'), barat)
@@ -97,4 +98,29 @@ test('a stalled animation is removed after 4.6 seconds', t => {
   assert.equal(finished, 0)
   t.mock.timers.tick(1)
   assert.equal(finished, 1)
+})
+
+test('each link includes only its intended celebrations and preview text', () => {
+  for (const card of ['nikah', 'barat', 'valima', 'all']) {
+    const data = invitationFor(card)
+    assert.deepEqual(celebrations(data).map(e => e.id), card === 'all' ? ['nikah', 'barat', 'valima'] : [card])
+    for (const { id, name } of celebrations(wedding)) {
+      assert.equal(metadata(data).description.includes(name), card === 'all' || id === card)
+    }
+  }
+  assert.throws(() => invitationFor('unknown'))
+})
+
+test('Nikah is date-only and rolls over after the entire Karachi day', () => {
+  const nikah = invitationFor('nikah')
+  assert.equal(longDate(nikah.nikah.date), 'Saturday, 9 January 2027')
+  assert.equal(nikah.events.length, 0)
+  const day = Date.parse('2027-01-08T19:00Z')
+  assert.deepEqual(invitationCountdown(day - 1), { kind: 'date', days: 1 })
+  assert.deepEqual(invitationCountdown(day), { kind: 'date', days: 0 })
+  assert.deepEqual(invitationCountdown(day + 86399999), { kind: 'date', days: 0 })
+  assert.equal(invitationCountdown(day + 86400000, nikah), null)
+  assert.equal(invitationCountdown(day + 86400000).event.id, 'barat')
+  assert.equal(invitationCountdown(day, invitationFor('valima')).event.id, 'valima')
+  assert.equal(invitationCountdown(Date.parse(barat.end), invitationFor('barat')), null)
 })

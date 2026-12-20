@@ -1,18 +1,18 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { directions, eventTime, longDate, wedding, type Celebration } from '../data/wedding'
-import { countdown, calendar } from '../data/timing'
+import { invitationCountdown, calendar } from '../data/timing'
 import { mapHash } from '../data/venues'
 import { Bouquet, Divider } from './Engraving'
 import { Chandelier, Icon } from './Ornaments'
 
 export function Countdown() {
-  const [value, setValue] = useState(() => countdown(Date.now()))
+  const [value, setValue] = useState(() => invitationCountdown(Date.now()))
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout>
     const update = () => {
       clearTimeout(timer)
       const now = Date.now()
-      const next = countdown(now)
+      const next = invitationCountdown(now)
       setValue(next)
       if (next) timer = setTimeout(update, 60000 - now % 60000)
     }
@@ -26,6 +26,12 @@ export function Countdown() {
     }
   }, [])
   if (!value) return null
+  if (value.kind === 'date') return <section className="countdown stock" aria-label="Nikah countdown">
+    <div className="gold-rule" aria-hidden="true"/>
+    <h2>{value.days ? 'Until our Nikah' : 'Today is our Nikah'}</h2>
+    {value.days > 0 && <div><p><span>{value.days}</span>{value.days === 1 ? 'Day' : 'Days'}</p></div>}
+    <Divider/>
+  </section>
   const { event, remaining } = value
   return <section className="countdown stock" aria-label="Wedding countdown">
     <div className="gold-rule" aria-hidden="true"/>
@@ -87,6 +93,24 @@ function Venue({ event }: { event: Celebration }) {
 
 export function Celebrations() {
   return <section id="events" tabIndex={-1} aria-label="Wedding events">
+    {wedding.nikah && <article id="nikah" className="ivory" tabIndex={-1}>
+      <Bouquet className="top"/><Bouquet className="top mirror"/>
+      <svg className="nikah-arch" viewBox="0 0 220 110" fill="none" stroke="currentColor" aria-hidden="true">
+        <path d="M10 100H210M44 100V78Q44 65 56 64Q69 65 69 78V100M151 100V78Q151 65 164 64Q176 65 176 78V100"/>
+        <path d="M74 100V62H146V100M71 58H149M75 55C60 30 99 32 110 12C121 32 160 30 145 55ZM110 12V6"/>
+        <path d="M90 100V86Q90 75 110 68Q130 75 130 86V100M82 55Q72 38 110 17Q148 38 138 55"/>
+        {[30, 190].map(x => <g key={x} transform={'translate(' + x + ' 0)'}>
+          <path d="M-5 100L-3 51H3L5 100M-7 51H7M-5 47Q-8 42 0 35Q8 42 5 47ZM0 35V29M-6 73H6"/>
+          <circle cy="28" r="1.3"/>
+        </g>)}
+        <path fill="currentColor" d="M111 1a4 4 0 1 0 4 4q-6 2-4-4Z"/>
+      </svg>
+      <h2>Nikah</h2>
+      <p className="mood">The beginning of our marriage</p>
+      <div className="event-date"><time dateTime={wedding.nikah.date}>{longDate(wedding.nikah.date)}</time></div>
+      <Divider/>
+      <p className="nikah-note">{wedding.nikah.note}</p>
+    </article>}
     {wedding.events.map(event => <article key={event.id} id={event.id} tabIndex={-1}
       className={event.id === 'barat' ? 'stock' : 'ivory'}>
       {event.id === 'barat' ? <><Chandelier/><Chandelier small/></> :
@@ -95,9 +119,9 @@ export function Celebrations() {
       <p className="mood">{event.id === 'barat' ? 'An evening of celebration' : 'An afternoon of love and gratitude'}</p>
       <EventDate event={event}/>
       <div className="facing">
-        <figure className="event-art">
+        <figure className="event-art" style={{ '--silhouette': 'url(' + import.meta.env.BASE_URL + event.id + '.webp)' } as CSSProperties}>
           <img className="event-couple" width="720" height="900" loading="lazy" decoding="async"
-            src={event.id === 'barat' ? import.meta.env.BASE_URL + 'barat.webp' : import.meta.env.BASE_URL + 'valima.webp'}
+            src={import.meta.env.BASE_URL + event.id + '.webp'}
             alt={event.id === 'barat'
               ? 'Ammar and Areej walking arm in arm in a black sherwani and crimson lehenga'
               : 'Ammar in a navy suit beside Areej in a blush-pink lehenga holding a small bouquet'}/>
@@ -106,7 +130,7 @@ export function Celebrations() {
         <Venue event={event}/>
       </div>
       <Divider/>
-      {event.id === 'barat' && <div className="daybreak" aria-hidden="true">
+      {wedding.events.length > 1 && event.id === 'barat' && <div className="daybreak" aria-hidden="true">
         <div className="gold-rule"/>
         <svg viewBox="0 0 60 128" fill="none" stroke="currentColor">
           <path d="M30 0C12 28 48 61 30 89Q26 98 30 128M27 35Q8 33 7 14Q25 21 27 35ZM32 50Q51 47 52 28Q35 35 32 50ZM35 69Q12 67 10 45Q31 54 35 69ZM30 90Q48 88 51 68Q34 75 30 90Z"/>

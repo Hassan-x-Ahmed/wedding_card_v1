@@ -1,16 +1,16 @@
 export const openingSeconds = 3.8
 export const recoveryMs = openingSeconds * 1000 + 800
 export const motionQuery = '(prefers-reduced-motion: reduce)'
-const storageKey = 'invitation-opened-v1'
+const storageKey = () => 'invitation-opened:' + window.location.pathname
 
 export function skipCover() {
   if (typeof window === 'undefined' || window.location.hash || window.scrollY > 0 || window.matchMedia?.(motionQuery).matches) return true
-  try { return window.sessionStorage.getItem(storageKey) === 'yes' }
+  try { return window.sessionStorage.getItem(storageKey()) === 'yes' }
   catch { return false }
 }
 
 export function rememberOpening() {
-  try { window.sessionStorage.setItem(storageKey, 'yes') }
+  try { window.sessionStorage.setItem(storageKey(), 'yes') }
   catch { /* Storage may be disabled in embedded browsers. */ }
 }
 

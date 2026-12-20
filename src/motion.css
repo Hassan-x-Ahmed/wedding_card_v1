@@ -49,9 +49,8 @@
   content:''; pointer-events:none; position:absolute; inset:0; opacity:0;
   background:linear-gradient(123deg,transparent 45%,#ffe8a2 50%,transparent 55%) 100% 0 / 350% 100%;
   mix-blend-mode:screen; clip-path:polygon(57% 34%,68% 32%,84% 64%,94% 84%,70% 94%,42% 92%,48% 71%);
-  mask: url('/barat.webp') center / contain no-repeat;
+  mask: var(--silhouette) center / contain no-repeat;
 }
-#valima .event-art::after { mask-image:url('/valima.webp'); }
 
 @property --wash {
   syntax:'<percentage>';

@@ -58,7 +58,14 @@ function Address({ event }: { event: Celebration }) {
 }
 
 export function VenueMap({ staticOnly = false }: { staticOnly?: boolean }) {
-  const [event, setEvent] = useState(() => staticOnly ? undefined : selectedVenue(location.hash))
+  if (!wedding.events.length) return null
+  return <Atlas staticOnly={staticOnly}/>
+}
+
+const onlyVenue = wedding.events.length === 1 ? wedding.events[0] : undefined
+
+function Atlas({ staticOnly }: { staticOnly: boolean }) {
+  const [event, setEvent] = useState(() => onlyVenue ?? (staticOnly ? undefined : selectedVenue(location.hash)))
   const [status, setStatus] = useState<'loading'|'ready'|'failed'>('loading')
   const [exploring, setExploring] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -77,7 +84,7 @@ export function VenueMap({ staticOnly = false }: { staticOnly?: boolean }) {
 
   useEffect(() => {
     const sync = () => {
-      const next = selectedVenue(location.hash)
+      const next = onlyVenue ?? selectedVenue(location.hash)
       setEvent(next)
       chart.current?.show(next)
     }
@@ -106,7 +113,7 @@ export function VenueMap({ staticOnly = false }: { staticOnly?: boolean }) {
       try {
         const { createMap } = await import('./streetMap')
         if (disposed || failed) return
-        chart.current = createMap(node, selectedVenue(location.hash), choose, () => {
+        chart.current = createMap(node, onlyVenue ?? selectedVenue(location.hash), choose, () => {
           clearTimeout(timer)
           if (!disposed && !failed) setStatus('ready')
         }, unavailable)
@@ -152,18 +159,19 @@ export function VenueMap({ staticOnly = false }: { staticOnly?: boolean }) {
   return <section className="atlas ivory" id="venue" tabIndex={-1} aria-labelledby="atlas-title">
     {wedding.events.map(e => <span className="map-anchor" id={'map-' + e.id} key={e.id}/>)}
     <h2 id="atlas-title">Join us in Karachi</h2>
-    <p>{staticOnly ? 'Open either venue in Google Maps.' : 'Select your celebration to explore the venue and get directions.'}</p>
-    {!staticOnly && <div className="map-tabs" role="group" aria-label="Venue selection">
+    <p>{onlyVenue ? 'Find your way to ' + onlyVenue.venue.name + '.' : staticOnly ? 'Open either venue in Google Maps.' : 'Select your celebration to explore the venue and get directions.'}</p>
+    {!staticOnly && !onlyVenue && <div className="map-tabs" role="group" aria-label="Venue selection">
       <button aria-pressed={!event} onClick={() => choose()} aria-label="Show both venues">Both<span> venues</span></button>
       {wedding.events.map(e => <button key={e.id} aria-pressed={event === e} onClick={() => choose(e)}
         aria-label={e.name + ' · ' + shortDate(e)}>
         <Icon name={e.id === 'barat' ? 'lantern' : 'jasmine'}/>{e.name}<span> · {shortDate(e)}</span>
       </button>)}
     </div>}
+    {onlyVenue && <span hidden className="marker-source"><Icon name={onlyVenue.id === 'barat' ? 'lantern' : 'jasmine'}/></span>}
     <div className="map-layout">
       {!staticOnly && <div className="mount" data-status={status} ref={mount} hidden={status === 'failed'}>
         <div className="street" ref={host} aria-label="Karachi venue map"/>
-        {status === 'loading' && <p className="loading">Finding the venues on the map…</p>}
+        {status === 'loading' && <p className="loading">Loading the map…</p>}
         {status === 'ready' && <div className="map-tools">
           <button aria-pressed={exploring} onClick={toggle}>{exploring ? 'Finish exploring' : 'Explore map'}</button>
           <button onClick={() => chart.current?.show(event)}>Recenter</button>
@@ -174,7 +182,7 @@ export function VenueMap({ staticOnly = false }: { staticOnly?: boolean }) {
       <div className="locations" key={event?.id ?? 'both'}>
         <span role="status" className="sr-only">{event?.venue.name ?? 'Both venues'}</span>
         {(event ? [event] : wedding.events).map(e => <Address key={e.id} event={e}/>)}
-        {event && <button className="both" onClick={() => choose()}>Show both</button>}
+        {!onlyVenue && event && <button className="both" onClick={() => choose()}>Show both</button>}
       </div>
     </div>
   </section>
