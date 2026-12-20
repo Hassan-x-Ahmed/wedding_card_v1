@@ -1,6 +1,6 @@
 # Ammar & Areej
 
-Four invitations share a gatefold, a faceless portrait, a blessing and a signed note. Each page has its own HTML, browser bundle, note, countdown, sharing image and downloadable invitation. Only the combined invitation lists all three celebrations.
+Four invitations each open differently and share a faceless portrait, a blessing and a signed note. Each page has its own HTML, browser bundle, note, countdown, sharing image and downloadable invitation. Only the combined invitation lists all three celebrations.
 
 | Invitation | Karachi date and time | Run locally |
 | --- | --- | --- |
@@ -12,6 +12,21 @@ Four invitations share a gatefold, a faceless portrait, a blessing and a signed 
 Use Node 24. Run `npm ci` once, then use the Vite URL printed by a development command. Opening the source HTML directly skips the TypeScript build.
 
 Compare the [mobile invitations](docs/v3/mobile.jpg), [sharing images](docs/v3/sharing.jpg) and [downloadable cards](docs/v3/downloads.jpg). The mobile views show the first screen after opening.
+
+## Openings
+
+[View the four covers](docs/v4/covers.jpg) or [download the motion comparison](docs/v4/openings.mp4). The video is for review only. Guests load one WebP texture and their own opening component.
+
+| Card | Action | Scroll unlocks | Ends |
+| --- | --- | --- | --- |
+| Nikah | A pair of lattice screens retract behind the golden arch | 2.3 s | 3.6 s |
+| Barat | The two palace doors carry the seal apart | 2.7 s | 4.0 s |
+| Valima | The sealed flap lifts and the card slips out | 2.6 s | 3.8 s |
+| Combined | A ribbon releases and the album opens from the spine | 2.9 s | 4.2 s |
+
+Tap the cover or use the keyboard. Skip intro and Escape work before and during the sequence. Each invitation remembers its opening for the tab session. Replay from the footer to see it again. Reduced motion and direct event or venue links bypass the cover.
+
+Use `src/opening.ts` for timings, `src/components/openings/` for choreography and `src/heroReveal.ts` for the final transition. After building, run `node scripts/openings.mjs` with Chrome and FFmpeg on PATH to regenerate the comparison in `node_modules/.tmp/openings/`.
 
 ## Check all four invitations
 
@@ -42,4 +57,4 @@ Paths have the form `/invite/<code>/`. They prevent casual browsing between card
 - `src/data/timing.ts` controls countdown and UTC calendar files. Timed events start with the first schedule item and end at their confirmed end time. The combined calendar includes the Barat and Valima with the same identifiers as their individual calendars.
 - The interactive map loads near the venue section. Google Maps directions remain available with scripts disabled. See [asset and map notes](ASSETS.md).
 - `scripts/stationery.mjs` renders WebP artwork, sharing images and 1080 × 1500 JPEG invitations when the development server starts or the site builds. Restart the server after editing event data or artwork.
-- `docs/v3/` contains the current review images. Older captures and `VERIFICATION.md` document the earlier design. None of these are deployed.
+- `docs/v4/` shows the openings and `docs/v3/` shows the interiors. Older captures and `VERIFICATION.md` document the earlier design. None of these are deployed.
