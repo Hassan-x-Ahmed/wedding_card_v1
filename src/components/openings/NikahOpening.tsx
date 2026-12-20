@@ -1,4 +1,3 @@
-import type { gsap } from 'gsap'
 import './nikah.css'
 
 const arch = 'M55 1620V600Q25 529 75 484Q44 384 147 339Q123 251 242 223Q235 166 379 176Q383 132 470 65'

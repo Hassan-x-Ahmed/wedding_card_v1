@@ -3,8 +3,8 @@ import { gsap } from 'gsap'
 import { occasion, wedding } from '../data/wedding'
 import { guardOpening, motionQuery, openingConfig } from '../opening'
 import { revealHero } from '../heroReveal'
-import opening from './openings/selected'
 import './openings/cover.css'
+import opening from './openings/selected'
 
 const art = import.meta.env.BASE_URL + 'opening.webp'
 const timing = openingConfig[wedding.card]

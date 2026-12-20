@@ -1,4 +1,3 @@
-import type { gsap } from 'gsap'
 import './valima.css'
 
 function Scene() {

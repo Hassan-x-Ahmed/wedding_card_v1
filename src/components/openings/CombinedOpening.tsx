@@ -1,4 +1,3 @@
-import type { gsap } from 'gsap'
 import { couple, wedding } from '../../data/wedding'
 import './album.css'
 

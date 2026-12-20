@@ -11,6 +11,8 @@ export async function verify(output, data, url) {
     .map(f => readFile(output + 'assets/' + f, 'utf8')))
   assert.ok(scripts.length > 0)
   const code = scripts.join('\n')
+  const actions = {nikah:'Tap to reveal',barat:'Tap to enter',valima:'Tap to unseal',all:'Tap to open our story'}
+  for (const [card, prompt] of Object.entries(actions)) assert.equal(code.includes(prompt),card === data.card)
   const files = await readdir(output)
   assert.deepEqual(files.filter(f => f.startsWith('opening')), ['opening.webp'])
   assert.ok(html.includes('data-card="' + data.card + '"'))

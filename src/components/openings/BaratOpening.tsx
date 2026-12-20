@@ -1,4 +1,3 @@
-import type { gsap } from 'gsap'
 import { couple } from '../../data/wedding'
 import './barat.css'
 
@@ -37,6 +36,7 @@ function animate(t: gsap.core.Timeline) {
     .to('.door-copy', { opacity:0, duration:.4 }, .5)
     .to('.beam', { opacity:1, duration:.46, yoyo:true, repeat:1 }, .57)
     .to('.door', { rotationY:(i:number) => i ? 104 : -104, ease:'power2.inOut', duration:1.68 }, 1)
+    .to('.wing', { opacity:0, duration:.24 }, 2.32)
     .to('.door-shadow', { scaleX:0, opacity:0, duration:1.46, ease:'power2.inOut' }, 1.08)
     .to('.panel-face', { '--shade':.68, duration:1.2, ease:'power1.in' }, 1.12)
     .to('.motes i', { opacity:.8, stagger:.031, duration:.28, repeat:1, yoyo:true }, 1.56)

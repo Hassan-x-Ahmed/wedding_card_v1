@@ -1,4 +1,3 @@
-import type { gsap } from 'gsap'
 import { openingConfig } from './opening'
 import { wedding } from './data/wedding'
 
