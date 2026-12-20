@@ -2,7 +2,7 @@
 
 ## Project artwork
 
-All source references below refer to [the original project at 9d15d91](https://github.com/Hassan-x-Ahmed/wedding_card/tree/9d15d91/public). The repository supplied the artwork. Its original artist and external redistribution terms were not identified.
+The inherited artwork comes from [the original project at 9d15d91](https://github.com/Hassan-x-Ahmed/wedding_card/tree/9d15d91/public). The repository supplied the artwork. Its original artist and external redistribution terms were not identified.
 
 - `public/monogram.png` is the supplied A|A wreath. A CSS filter improves its contrast on dark stock.
 - `public/paper-texture.webp` is the supplied paper grain, fitted once to each print surface.
@@ -10,7 +10,9 @@ All source references below refer to [the original project at 9d15d91](https://g
 - `src/components/Engraving.tsx` and `Ornaments.tsx` contain original linework, including the arch, jasmine, chandeliers and seven schedule illustrations. The clasp uses CSS lighting around the existing monogram. `public/lattice.svg` supplies the blind impression. No real-property illustration was attempted.
 - `public/together.png` is the faceless edit of the gold jasmine-arch portrait, created with OpenAI image generation. The source photographs are excluded from the project.
 - `public/barat.webp` and `public/valima.webp` are the approved faceless illustrations for the two celebrations. Both were created with OpenAI image generation using the couple's outfit references and optimized to transparent 720 × 900 WebP images.
-- Invitation links use the A|A monogram and a separate title and description for each card. The favicon is a drawn SVG. The comparison captures, name studies and recordings in `docs/` are local browser renders. Map views retain OpenStreetMap attribution.
+- `artwork/nikah.png` is an original faceless illustration made with OpenAI image generation. Ivory, gold and sage are an illustration concept. The ceremony outfits and location are unconfirmed.
+- `scripts/stationery.mjs` creates responsive 640 and 1122 pixel WebP versions of the portrait, an 820 pixel Nikah image, and a distinct JPEG download and link preview per invitation. Only selected images are copied to each production directory. The favicon is a drawn SVG.
+- `src/components/Stationery.tsx` contains the hand-drawn signature paths. The review sheets in `docs/v3/` show Chrome renders and generated JPEGs. Map views retain OpenStreetMap attribution.
 
 ## Local fonts
 
@@ -21,7 +23,7 @@ Fontsource packages supply local font files. Their SIL Open Font License 1.1 tex
 | [Cormorant Garamond](https://fontsource.org/fonts/cormorant-garamond) | [The Cormorant Project Authors](https://github.com/CatharsisFonts/Cormorant) | Latin medium, upright and italic |
 | [Inter](https://fontsource.org/fonts/inter) | [The Inter Project Authors](https://github.com/rsms/inter) | Latin regular |
 | [Amiri](https://fontsource.org/fonts/amiri) | [The Amiri Project Authors](https://github.com/aliftype/amiri) | Arabic regular |
-| [Pinyon Script](https://fontsource.org/fonts/pinyon-script) | [The PinyonScript Project Authors](https://github.com/SorkinType/Pinyon) | Latin regular, signatures |
+| [Pinyon Script](https://fontsource.org/fonts/pinyon-script) | [The PinyonScript Project Authors](https://github.com/SorkinType/Pinyon) | Latin regular, signature fallback |
 
 ## Venue evidence
 

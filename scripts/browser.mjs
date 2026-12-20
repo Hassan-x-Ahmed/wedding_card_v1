@@ -1,6 +1,6 @@
 // Exercise the production output with no live map tile requests.
 import assert from 'node:assert/strict'
-import { readdir, readFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
 import { preview } from 'vite'
@@ -12,12 +12,7 @@ const errors = []
 const tile = await sharp({create:{ width:256, height:256, channels:3, background:'#f3ede2' }}).png().toBuffer()
 const checked = new Set()
 const gallery = {}
-const capture = async (name, bytes, width) => {
-  if (!process.env.CARD_PROOFS) return
-  if (/^(hero|share|invitation)/.test(name)) gallery[name] = bytes
-  const b = await sharp(bytes).resize(width).jpeg({quality:85}).toBuffer()
-  for (const chunk of b.toString('base64').match(/.{1,3800}/g)) console.log('Proof ' + name + ' ' + chunk)
-}
+const proofs = process.env.CARD_PROOFS === 'true'
 try {
   for (const folder of await readdir('dist/invite')) {
     const dir = 'dist/invite/' + folder + '/'
@@ -41,9 +36,9 @@ try {
       const bytes = await readFile(dir + prefix + '-' + card + '.jpg')
       const {width,height} = await sharp(bytes).metadata()
       assert.deepEqual([width,height], prefix === 'share' ? [1200,630] : [1080,1500])
-      await capture(prefix+card, bytes, prefix === 'share' ? 440 : 320)
+      if (proofs) gallery[prefix+card] = bytes
     }
-    await capture('hero'+card, await page.screenshot(), 320)
+    if (proofs) gallery['hero'+card] = await page.screenshot()
     for (const [width,height] of [[320,568],[375,667],[430,932],[768,1024],[1440,900]]) {
       await page.setViewportSize({width,height})
       const metrics = await page.evaluate(() => {
@@ -84,10 +79,6 @@ try {
       return i.decode()
     })))
     if (card === 'all') {
-      if (process.env.CARD_PROOFS) for (const section of ['nikah','barat','valima','our-beginning','blessing','footer','countdown']) {
-        const target = page.locator(section === 'footer' ? section : section === 'countdown' ? '.countdown' : '#' + section)
-        await capture(section.replace('-',''), await target.screenshot(), 280)
-      }
       await page.emulateMedia({ reducedMotion:'no-preference' })
       await page.goto(url + '#barat')
       await page.waitForFunction(() => document.activeElement?.id === 'barat')
@@ -99,11 +90,21 @@ try {
       await page.locator('.cover').waitFor({state:'detached'})
     }
     await page.close()
+    const fallback = await browser.newPage({javaScriptEnabled:false})
+    await fallback.goto(url)
+    assert.equal(await fallback.locator('article').count(),ids.length)
+    assert.equal(await fallback.locator('a[download$=".ics"]').count(),card === 'all' ? 3 : Number(card !== 'nikah'))
+    const response = await fallback.request.get(new URL(await fallback.locator('.save-card').getAttribute('href'),url).href)
+    assert.equal(response.headers()['content-type'], 'image/jpeg')
+    await fallback.close()
     console.log('Checked',card)
   }
   assert.equal(checked.size,4)
   assert.deepEqual(errors,[])
-  if (process.env.CARD_PROOFS) {
+  if (proofs) {
+    const files = { hero:'mobile', share:'sharing', invitation:'downloads' }
+    const destination = 'node_modules/.tmp/proofs/'
+    await mkdir(destination, {recursive:true})
     for (const [prefix,width,height,cols] of [['hero',390,844,4],['share',620,326,2],['invitation',360,500,4]]) {
       const layers = []
       for (const [i,key] of ['nikah','barat','valima','all'].entries()) {
@@ -112,7 +113,7 @@ try {
       }
       const w = 16+cols*(width+16)
       const sheet = await sharp({create:{width:w,height:16+4/cols*(height+16),channels:3,background:'#36251f'}}).composite(layers).png().toBuffer()
-      await capture('sheet'+prefix,sheet,w)
+      await writeFile(destination + files[prefix] + '.jpg', await sharp(sheet).jpeg({quality:85}).toBuffer())
     }
   }
 } finally {

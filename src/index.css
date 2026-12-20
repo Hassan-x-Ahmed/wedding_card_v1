@@ -186,6 +186,7 @@ address,footer p { max-width:370px; margin:15px auto; font-style:normal; text-wr
 .stock .action { background:var(--champagne); color:var(--espresso); border-color:var(--champagne); box-shadow:inset 0 0 0 3px var(--champagne),inset 0 0 0 4px var(--bronze); }
 .action:hover { filter:brightness(1.15); }
 .actions .primary { min-width:215px; }
+.venue .actions { margin-top:16px; }
 .actions div { display:flex; justify-content:center; gap:20px; margin-top:6px; font-size:14px; }
 article .divider { margin:24px auto 8px; }
 footer.stock { padding:52px 24px max(40px,env(safe-area-inset-bottom)); background:radial-gradient(ellipse at 50% 18%,var(--raised),var(--espresso) 72%); }

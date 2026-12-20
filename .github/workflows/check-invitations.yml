@@ -16,37 +16,19 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Check updated development dependencies
-        run: |
-          cp package-lock.json /tmp/original-lock.json
-          npm install --package-lock-only --save-dev --save-exact --ignore-scripts --no-audit sharp@0.35.6
-          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
-          node --input-type=commonjs <<'NODE'
-          const prior = require('/tmp/original-lock.json').packages
-          const current = require('./package-lock.json').packages
-          for (const name of new Set([...Object.keys(prior),...Object.keys(current)])) {
-            if (JSON.stringify(current[name]) !== JSON.stringify(prior[name])) console.log('PACKAGE-DIFF ' + JSON.stringify([name, current[name]??null]))
-          }
-          NODE
       - run: npm ci
-      - name: Report dependency status for production and developer tools
-        run: |
-          npm audit --omit=dev --json > /tmp/runtime-audit.json || true
-          npm audit --json > /tmp/tools-audit.json || true
-          node --input-type=commonjs <<'NODE'
-          for (const kind of ['runtime','tools']) {
-            const audit = require('/tmp/' + kind + '-audit.json')
-            console.log('Audit totals',kind,audit.metadata?.vulnerabilities)
-            for (const issue of Object.values(audit.vulnerabilities ?? {})) {
-              console.log('Audit package',kind,issue.name,issue.severity,JSON.stringify(issue.fixAvailable))
-            }
-          }
-          NODE
       - run: npm test
       - run: npm run build
         env:
           VITE_SITE_URL: https://example.invalid/
       - run: npm run lint
       - run: npm run test:browser
-        env:
-          CARD_PROOFS: 'true'
+      - name: Check Vite development assets
+        run: |
+          node scripts/cards.mjs dev nikah &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://localhost:5173/ | grep 'data-card="nikah"'
+          curl -fsS -o /dev/null -w '%{content_type}\n' http://localhost:5173/src/main.tsx | grep -i 'javascript'
+          curl -fsS -o /dev/null -w '%{content_type}\n' http://localhost:5173/nikah.webp | grep -i 'image/webp'
+          curl -fsS -o /dev/null -w '%{content_type}\n' http://localhost:5173/invitation-nikah.jpg | grep -i 'image/jpeg'
