@@ -15,6 +15,7 @@ function unfold(release: () => void, finish: () => void) {
   Opening.animate(t)
   t.to('.prompt', { opacity:0, duration:.22 }, 0)
     .to('.matte', { opacity:0, duration:.8 }, timing.release - (wedding.card === 'valima' ? .82 : 1.32))
+    .to('.outer-mask', { opacity:0, duration:.4, ease:'power1.inOut' }, timing.release - .42)
     .call(release, [], timing.release)
   revealHero(t)
 
@@ -80,6 +81,7 @@ export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; o
     <div className="matte"/>
     <div className="stage">
       <img className="texture-source" alt="" src={art} fetchPriority="high" onError={guard.finish}/>
+      <div className="outer-mask"/>
       <Opening/>
       <button type="button" className="open-button" disabled={openingNow} aria-label={'Open ' + occasion + ' invitation'}>
         <span className="prompt">{Opening.action}</span>

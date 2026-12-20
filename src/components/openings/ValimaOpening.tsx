@@ -35,8 +35,9 @@ function animate(t: gsap.core.Timeline) {
     .to('.insert', { yPercent:-105, ease:'power2.inOut', duration:.98 }, 1.13)
     .to('.vellum', { rotationX:65, opacity:0, duration:.63 }, 1.49)
     .to('.envelope', { yPercent:40, duration:1.04, ease:'power1.inOut' }, 1.5)
-    .to('.insert', { scale:1.26, yPercent:-148, duration:.41, ease:'power1.in' }, 2.11)
-    .to('.blush,.envelope', { opacity:0, duration:.49, ease:'power1.inOut' }, 2.07)
+    .to('.insert img', { opacity:0, duration:.25 }, 1.94)
+    .to('.insert', { scale:1.42, yPercent:-150, duration:.42, ease:'power1.inOut' }, 2.04)
+    .to('.blush,.envelope', { opacity:0, duration:.36, ease:'power1.inOut' }, 2.15)
 }
 
 ValimaOpening.animate = animate

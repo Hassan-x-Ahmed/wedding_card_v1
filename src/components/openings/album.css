@@ -1,4 +1,5 @@
 .stage .binding {
+  mask-image:linear-gradient(transparent,black 6% 92%,transparent);
   clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 0,10% 14%,10% 80%,89% 80%,89% 14%,10% 14%,0 0);
 }
 .board,.folio-shadow { position:absolute; inset:13% 10.2% 18.8% 4.7%; transform-origin:6% 50%; }

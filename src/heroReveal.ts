@@ -5,10 +5,10 @@ export function revealHero(t: gsap.core.Timeline) {
   const hero = document.querySelector('.hero')!
   const inside = (selector: string) => hero.querySelectorAll(selector)
   const { duration, release } = openingConfig[wedding.card]
-  const announce = wedding.card === 'nikah' ? 1.34 : release - .56
+  const announce = wedding.card === 'nikah' ? 1.34 : wedding.card === 'valima' ? 2.39 : release - .56
   t.from(inside('.hero-text'), { scale:.975, duration:1.35 }, announce - .52)
-    .from(inside('#couple'), { y:7, opacity:wedding.card === 'nikah' ? 1 : .52, duration:.8 }, announce)
-    .from(inside('.families,.invite'), { opacity:.12, y:4, duration:.6, stagger:.09 }, announce + .06)
+    .from(inside('#couple'), { y:7, opacity:wedding.card === 'nikah' ? 1 : wedding.card === 'valima' ? 0 : .52, duration:.8 }, announce)
+    .from(inside('.families,.invite'), { opacity:wedding.card === 'valima' ? 0 : .12, y:4, duration:.6, stagger:.09 }, announce + .06)
     .to(inside('#couple em'), { color:'#e3b766', textShadow:'0 0 9px #eabc6699', yoyo:true, repeat:1, duration:.34 }, announce + .35)
     .fromTo(inside('.arch-line'), { strokeDasharray:'700', strokeDashoffset:700 }, { strokeDashoffset:0, duration:1.15 }, release - .65)
     .from(inside('.stems'), { clipPath:'inset(0 0 100%)', duration:.82 }, release - .22)

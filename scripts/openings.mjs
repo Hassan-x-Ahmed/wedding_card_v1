@@ -10,7 +10,7 @@ const out = 'node_modules/.tmp/openings/'
 await mkdir(out, {recursive:true})
 const server = await preview({ configFile:false,appType:'mpa',preview:{host:'127.0.0.1',port:4176,strictPort:true} })
 const browser = await chromium.launch({channel:'chrome',headless:true})
-const width = 288, height = 624, fps = 25
+const width = 320, height = 694, fps = 25
 const pages = {}
 try {
   for (const dir of await readdir('dist/invite')) {
@@ -34,7 +34,7 @@ try {
     const sheet = sharp({ create:{width:4*(width+8)+8,height:height+16,channels:3,background:'#25180f'} }).composite(frames)
     const frame = await sheet.png().toBuffer()
     await writeFile(out + (i + fps) + '.png',frame)
-    if ([0,24,39,49,58,77,110].includes(i)) {
+    if ([0,19,39,49,58,77,110].includes(i)) {
       const jpg = await sharp(frame).jpeg({quality:86}).toBuffer()
       await writeFile(out + i + '.jpg',jpg)
       console.log('Captured', i)
