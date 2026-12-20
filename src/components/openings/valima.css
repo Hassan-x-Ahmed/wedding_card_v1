@@ -1,0 +1,38 @@
+.blush { mask-image:linear-gradient(black 19%,transparent 26% 74%,black 84%); }
+.envelope { position:absolute; inset:0; perspective:155cqw; }
+.sleeve,.pocket {
+  position:absolute; inset:33% 3.4% 32.9%; background:#101f35;
+  box-shadow:.6cqw 1cqw 2cqw #32181869;
+}
+.pocket {
+  z-index:3; background:linear-gradient(140deg,transparent 49.6%,#0b1527 50%,transparent 50.7%) left/51% 100% no-repeat,
+    linear-gradient(-140deg,transparent 49.6%,#080d1a 50%,transparent 50.7%) right/51% 100% no-repeat,
+    linear-gradient(168deg,#25334e,#10192a);
+  clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%);
+}
+.roses { z-index:4; clip-path:polygon(0 48%,9% 50%,17% 56%,24% 59%,31% 61%,36% 74%,20% 76%,0 76%); }
+.flap { position:absolute; inset:0; transform-origin:50% 33%; z-index:5; transform-style:preserve-3d; }
+.flap-top,.wax,.lining { backface-visibility:hidden; }
+.flap-top {
+  clip-path:polygon(3.4% 33%,54% 33%,54% 24%,100% 24%,100% 44%,93% 44%,93% 39%,51% 59%,5% 37.6%);
+}
+.stage .wax {
+  transform-origin:50% 56%;
+  clip-path:polygon(39.7% 54%,43% 50.4%,54% 49.8%,60% 52%,61% 58%,57% 61%,49% 62%,47% 65%,39% 66%,34% 62%,35% 58%,40% 57%);
+}
+.wax .gloss { inset:50% 40% 38%; }
+.lining {
+  position:absolute; inset:33% 3.4% 41%; transform:rotateY(180deg) translateZ(.4cqw);
+  clip-path:polygon(0 0,100% 0,98% 17%,50% 100%,2% 17%);
+  background:linear-gradient(180deg,#97736b,#fbdbc2 13%,#fff5e5 60%,#edb9aa); border-top:2px solid #c08e5b;
+}
+.insert {
+  position:absolute; inset:34.5% 6% 34%; background:#fff7ed; border:.6cqw solid #fffaf2;
+  outline:1px solid #b9996b; outline-offset:-2cqw; box-shadow:0 0 2cqw #270b1438; z-index:2;
+  display:grid; place-items:center; perspective:90cqw;
+}
+.insert img { width:42%; }
+.vellum { position:absolute; inset:0; background:linear-gradient(120deg,#fff5f377,#fff8); transform-origin:top; }
+.envelope-copy .caption { top:21%; font-size:6.4cqw; font-style:italic; }
+.envelope-copy .caption + .caption { top:79.4%; font:500 8.35cqw var(--display); }
+[data-card=valima] .prompt { bottom:9%; }

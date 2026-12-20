@@ -12,6 +12,7 @@ export async function verify(output, data, url) {
   assert.ok(scripts.length > 0)
   const code = scripts.join('\n')
   const files = await readdir(output)
+  assert.deepEqual(files.filter(f => f.startsWith('opening')), ['opening.webp'])
   assert.ok(html.includes('data-card="' + data.card + '"'))
   assert.ok(html.includes(metadata(data).title.replaceAll('&', '&amp;')))
   assert.ok(html.includes('portrait-640.webp') && files.includes('portrait-1122.webp'))

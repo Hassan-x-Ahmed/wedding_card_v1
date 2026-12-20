@@ -90,6 +90,36 @@ try {
       await page.locator('.cover').waitFor({state:'detached'})
     }
     await page.close()
+    // Use the real clock for the entire interaction, including focus and session memory.
+    const guest = await browser.newPage({viewport:{width:390,height:844}})
+    guest.on('pageerror', e => errors.push(e.message))
+    await guest.route('https://tile.openstreetmap.org/**', r => r.fulfill({contentType:'image/png', body:tile}))
+    guest.setDefaultTimeout(8000)
+    await guest.goto(url)
+    await guest.locator('.texture-source').evaluate(e => e.decode())
+    assert.equal(await guest.locator('main[inert]').count(), 1)
+    await guest.locator('.skip').waitFor()
+    for (const [width,height] of [[320,568],[375,667],[430,932],[768,1024],[1440,900],[844,390],[390,844]]) {
+      await guest.setViewportSize({width,height})
+      assert.ok(await guest.locator('.stage .caption,.prompt,.skip').evaluateAll(nodes => nodes.every(el => {
+        const box = el.getBoundingClientRect()
+        return box.top >= -1 && box.bottom <= innerHeight+1 && box.left >= -1 && box.right <= innerWidth+1
+      })), 'Opening cut off at ' + width + ' on ' + card)
+    }
+    await guest.locator('.open-button').press('Enter')
+    await guest.locator('.cover.cleared').waitFor()
+    await guest.locator('.cover').waitFor({state:'detached'})
+    assert.equal(await guest.locator('main[inert]').count(), 0)
+    assert.equal(await guest.evaluate(() => document.documentElement.style.overflow), '')
+    assert.equal(await guest.evaluate(() => document.activeElement.id), 'couple')
+    await guest.reload()
+    await guest.locator('.replay').waitFor({state:'attached'})
+    assert.equal(await guest.locator('.cover').count(), 0)
+    await guest.locator('.replay').click()
+    await guest.locator('.open-button').waitFor()
+    await guest.keyboard.press('Escape')
+    await guest.locator('.cover').waitFor({state:'detached'})
+    await guest.close()
     const fallback = await browser.newPage({javaScriptEnabled:false})
     await fallback.goto(url)
     assert.equal(await fallback.locator('article').count(),ids.length)

@@ -72,7 +72,7 @@ test('calendar entries require confirmed, offset-qualified ranges', () => {
 
 test('repeated activation, skip and completion finish once', () => {
   let started = 0, finished = 0
-  const gate = guardOpening(() => finished++)
+  const gate = guardOpening(() => finished++, 'barat')
   gate.start(() => started++)
   gate.start(() => started++)
   gate.finish()
@@ -82,23 +82,24 @@ test('repeated activation, skip and completion finish once', () => {
 
 test('animation errors fail open and unmount cancels recovery', () => {
   let finished = 0
-  guardOpening(() => finished++).start(() => {throw Error('animation failed')})
-  const gate = guardOpening(() => finished++)
+  guardOpening(() => finished++, 'barat').start(() => {throw Error('animation failed')})
+  const gate = guardOpening(() => finished++, 'barat')
   gate.cancel()
   gate.finish()
   assert.equal(finished, 1)
 })
 
-test('a stalled animation is removed after 4.6 seconds', t => {
-  t.mock.timers.enable({ apis: ['setTimeout'] })
-  let finished = 0
-  const gate = guardOpening(() => finished++)
-  gate.start(() => {})
-  t.mock.timers.tick(4599)
-  assert.equal(finished, 0)
-  t.mock.timers.tick(1)
-  assert.equal(finished, 1)
-})
+for (const [card, ms] of Object.entries({ nikah:4400, barat:4800, valima:4600, all:5000 })) {
+  test(card + ' recovers if its opening stalls', t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] })
+    let finished = 0
+    guardOpening(() => finished++, card).start(() => {})
+    t.mock.timers.tick(ms - 1)
+    assert.equal(finished, 0)
+    t.mock.timers.tick(1)
+    assert.equal(finished, 1)
+  })
+}
 
 test('each link includes only its intended celebrations and preview text', () => {
   for (const card of ['nikah', 'barat', 'valima', 'all']) {

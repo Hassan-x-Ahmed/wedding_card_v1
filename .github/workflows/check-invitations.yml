@@ -22,6 +22,17 @@ jobs:
         env:
           VITE_SITE_URL: https://example.invalid/
       - run: npm run lint
+      - name: Review opening frames
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            npm install --prefix "$RUNNER_TEMP/video" --ignore-scripts --no-save @ffmpeg-installer/linux-x64@4.1.0
+            export PATH="$RUNNER_TEMP/video/node_modules/@ffmpeg-installer/linux-x64:$PATH"
+          fi
+          node scripts/openings.mjs
+          cd node_modules/.tmp/openings
+          for file in *.jpg openings.mp4; do
+            base64 -w 4000 "$file" | sed "s/^/Proof $file /"
+          done
       - run: npm run test:browser
       - name: Check Vite development assets
         run: |

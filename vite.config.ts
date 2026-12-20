@@ -17,6 +17,10 @@ export default defineConfig(({ mode }) => {
       enforce: 'pre',
       // Supply only the selected data to the browser bundle and the static HTML.
       load(id) {
+        if (normalizePath(id).split('?')[0].endsWith('/src/components/openings/selected.ts')) {
+          const opening = { all:'Combined', barat:'Barat', nikah:'Nikah', valima:'Valima' }[card]
+          return "export { default } from './" + opening + "Opening'"
+        }
         if (normalizePath(id).split('?')[0].endsWith('/src/data/selection.ts')) {
           return 'export const wedding = ' + JSON.stringify(data)
         }

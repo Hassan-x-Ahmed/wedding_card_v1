@@ -1,0 +1,29 @@
+.wing { position:absolute; inset:0 50% 0 0; perspective:150cqw; perspective-origin:100% 50%; }
+.wing-1 { inset:0 0 0 50%; perspective-origin:0 50%; }
+.door,.door-shadow { position:absolute; inset:0 -.25px 0 0; transform-origin:0 50%; }
+.wing-1 :is(.door,.door-shadow) { inset:0 0 0 -.25px; transform-origin:100% 50%; }
+.door { transform-style:preserve-3d; }
+.door-edge { position:absolute; right:0; width:2cqw; height:100%; background:linear-gradient(90deg,#280803,#cba160,#4e140f 45%,#280808); transform-origin:right; transform:rotateY(-90deg); }
+.wing-1 .door-edge { right:auto; left:0; transform-origin:left; transform:rotateY(90deg); }
+.door-shadow { background:#1d0904a6; box-shadow:0 0 6cqw 4cqw #1d090494; }
+.panel-face { --shade:0; position:absolute; inset:0; overflow:hidden; backface-visibility:hidden; }
+.panel-face::after { content:''; position:absolute; inset:0; background:#240406; opacity:var(--shade); }
+.panel-face .surface { width:200%; }
+.wing-1 .surface { left:-100%; }
+.stage .brass-ring {
+  transform-origin:50% 48%; mask-image:radial-gradient(ellipse 23.5% 13.6% at 50% 48%,transparent 83%,#000 85% 97%,transparent 100%);
+}
+.stage .handle { clip-path:ellipse(5% 4% at 15.8% 51%); transform-origin:16% 48%; }
+.wing-1 .handle { clip-path:ellipse(5% 4% at 84% 51%); transform-origin:84% 48%; }
+.panel-face .gloss { left:52%; top:34%; width:96%; height:28%; }
+.wing-1 .gloss { left:-48%; }
+.candles,.beam { position:absolute; opacity:0; }
+.candles { inset:8% 21% 66% -16%; background:radial-gradient(ellipse,#fff2b8c4,#ffae4f59 27%,transparent 71%); }
+.wing-1 .candles { inset:8% -16% 66% 21%; }
+.beam { top:0; bottom:0; right:0; width:1px; background:#ffefbf; box-shadow:0 0 12px 2px #ffa344; }
+.wing-1 .beam { right:auto; left:0; }
+.motes i { position:absolute; width:3px; height:3px; border-radius:50%; background:#fff7cb; box-shadow:0 0 5px #ffba36; opacity:0; }
+.door-copy .caption { top:29.5%; font-size:4.5cqw; font-style:italic; }
+.door-copy .caption + .caption { top:70%; font-size:5cqw; }
+.door-copy strong { display:block; font:500 9.3cqw/1.24 var(--display); }
+[data-card=barat] .prompt { bottom:13.4%; }

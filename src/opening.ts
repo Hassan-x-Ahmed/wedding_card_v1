@@ -1,5 +1,12 @@
-export const openingSeconds = 3.8
-export const recoveryMs = openingSeconds * 1000 + 800
+import type { Card } from './data/catalogue.ts'
+
+export const openingConfig = {
+  nikah: { duration: 3.6, release: 2.3 },
+  barat: { duration: 4, release: 2.7 },
+  valima: { duration: 3.8, release: 2.6 },
+  all: { duration: 4.2, release: 2.9 },
+} satisfies Record<Card, { duration: number; release: number }>
+
 export const motionQuery = '(prefers-reduced-motion: reduce)'
 const storageKey = () => 'invitation-opened:' + window.location.pathname
 
@@ -14,7 +21,8 @@ export function rememberOpening() {
   catch { /* Storage may be disabled in embedded browsers. */ }
 }
 
-export function guardOpening(complete: () => void) {
+export function guardOpening(complete: () => void, card: Card) {
+  const recoveryMs = openingConfig[card].duration * 1000 + 800
   let done = false
   let timer: ReturnType<typeof setTimeout> | undefined
   const cancel = () => {

@@ -1,14 +1,3 @@
-/* Permanent artwork and static, fully readable defaults. */
-.seam {
-  pointer-events:none; position:absolute; inset:1% auto 1% 50%; opacity:0; width:1px;
-  background:linear-gradient(transparent,#fff3d0 22% 78%,transparent);
-  box-shadow:0 0 9px 1px #ffdf98,0 0 26px 4px #fcca7644;
-}
-.panel .stock { border-inline:2px solid #aa7e4270; }
-.fold .frame::after {
-  content:''; position:absolute; inset:-1px; border:1px solid #fff2bd; opacity:0;
-  mask-image:linear-gradient(120deg,transparent 42%,black,transparent 58%); mask-size:320% 100%;
-}
 .gold-rule {
   width:min(66%,290px); height:1px; margin:auto;
   background:linear-gradient(90deg,transparent,var(--line) 35% 65%,transparent);
@@ -69,8 +58,6 @@
   from { --wash:0%; opacity:.05; }
   to { --wash:140%; opacity:1; }
 }
-@keyframes burnish { from { filter:brightness(.67); } }
-@keyframes edge { 0% { opacity:0; mask-position:100% 0; } 38%,62% { opacity:.9; } 100% { opacity:0; mask-position:0 0; } }
 @keyframes quiet { from { opacity:.25; } }
 @keyframes appear { from { opacity:0; } }
 @keyframes lift { from { opacity:.5; translate:0 12px; } }
@@ -88,9 +75,7 @@
 @keyframes settle-pin { from { translate:0 -8px; opacity:.5; } }
 @keyframes update-digit { from { translate:0 4px; opacity:.55; } }
 @media(prefers-reduced-motion:no-preference) {
-  .panel .stock { animation:burnish 1.2s ease-out; }
-  .fold .frame::after { animation:edge 1.5s ease-in-out; }
-  .fold .bouquet,.open-button:enabled .open-label { animation:quiet 1.05s ease-out; }
+  main:not([inert]) .date-strip a+a::before { animation:separator .65s both; }
   .gold-rule,.divider { transform-origin:center; }
   .waiting:is(.portrait,.event-art,.nikah-art),.waiting .pavilion,.waiting .gold-rule,
   .waiting .nikah-arch,.waiting .pen,.waiting>.divider,.waiting>.chandelier,.waiting>.bouquet { opacity:0; }
@@ -134,11 +119,6 @@
   #valima .event-art.revealed .silk { animation-delay:1.1s; }
   #valima.revealed>.bouquet { animation-duration:1.65s; }
   li.revealed :is(time,h4) { animation:quiet .56s both; }
-  .hero:not(:target) .date-strip a { animation:lift .56s both; }
-  main:not([inert]) .date-strip a:nth-child(2) { animation-delay:.12s; }
-  main:not([inert]) .date-strip a:nth-child(3) { animation-delay:.24s; }
-  main[inert] .hero .date-strip a { animation:none; }
-  main:not([inert]) .date-strip a+a::before { animation:separator .65s both; }
   article.revealed>.bouquet { animation:open-flowers 1.4s both; }
   article.revealed>h2,article.revealed>.mood,article.revealed>.event-date { animation:lift .75s .14s both; }
   article.revealed>.mood { animation-delay:.3s; }

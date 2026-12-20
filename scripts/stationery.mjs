@@ -51,6 +51,8 @@ export async function stationery(data, output) {
     await image.toFile(output + name)
     files.push(name)
   }
+  // One texture per invitation, shared by the moving surfaces and their masks.
+  await save(sharp('artwork/openings/' + card + '.png').resize(940).webp({ quality: 88 }), 'opening.webp')
   for (const width of [640,1122]) {
     await save(sharp('public/together.png').resize(width).webp({ quality: 86 }), 'portrait-' + width + '.webp')
   }
