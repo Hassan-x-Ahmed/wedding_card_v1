@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { directions, eventTime, longDate, wedding, type Celebration } from '../data/wedding'
+import { directions, eventTime, longDate, single, wedding, type Celebration } from '../data/wedding'
 import { invitationCountdown, calendar } from '../data/timing'
 import { mapHash } from '../data/venues'
 import { Bouquet, Divider } from './Engraving'
@@ -28,15 +28,16 @@ export function Countdown() {
   if (!value) return null
   if (value.kind === 'date') return <section className="countdown stock" aria-label="Nikah countdown">
     <div className="gold-rule" aria-hidden="true"/>
-    <h2>{value.days ? 'Until our Nikah' : 'Today is our Nikah'}</h2>
+    <h2>{value.days ? wedding.copy.countdown : 'Today is our Nikah'}</h2>
+    {!single && value.days > 0 && <h3>Nikah</h3>}
     {value.days > 0 && <div><p><span>{value.days}</span>{value.days === 1 ? 'Day' : 'Days'}</p></div>}
     <Divider/>
   </section>
   const { event, remaining } = value
   return <section className="countdown stock" aria-label="Wedding countdown">
     <div className="gold-rule" aria-hidden="true"/>
-    <h2>{remaining ? 'Until we celebrate together' : 'The ' + event.name + ' is underway'}</h2>
-    {remaining && <h3>Counting down to the {event.name}</h3>}
+    <h2>{remaining ? wedding.copy.countdown : 'The ' + event.name + ' is underway'}</h2>
+    {!single && remaining && <h3>{event.name}</h3>}
     {remaining ? <div>{Object.entries(remaining).map(([unit, n]) =>
       <p key={unit}><span>{String(n).padStart(2, '0').split('').map((digit, i) =>
         <b key={i + '-' + digit}>{digit}</b>)}</span>{unit}</p>)}</div> :
@@ -75,17 +76,24 @@ function EventSchedule({ event }: { event: Celebration }) {
   </section>
 }
 
+export function CalendarLink({ event }: { event?: Celebration }) {
+  const [ics] = useState(() => calendar(event ?? wedding.events, Date.now()))
+  if (!ics) return null
+  return <a className="calendar-link" aria-label={event ? 'Add ' + event.name + ' to calendar' : undefined}
+    download={(event?.id ?? 'celebrations') + '.ics'} href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics)}>
+    {event ? 'Add to calendar' : 'Add confirmed events to calendar'}
+  </a>
+}
+
 function Venue({ event }: { event: Celebration }) {
-  const [ics] = useState(() => calendar(event, Date.now()))
+  if (single) return null
   return <section className="venue" id={event.id + '-venue'} tabIndex={-1} aria-label={event.name + ' venue'}>
     <div className="gold-rule" aria-hidden="true"/>
-    <p className="subtitle">{event.name} venue</p>
     <h3>{event.venue.name}</h3>
-    <address>{event.venue.address}</address>
     <div className="actions">
       <Directions event={event}/>
       <div><a href={mapHash(event)} aria-label={'View ' + event.name + ' on map'}>View on map</a>
-        {ics && <a aria-label={'Add ' + event.name + ' to calendar'} download={event.id + '.ics'} href={'data:text/calendar;charset=utf-8,' + encodeURIComponent(ics)}>Add to calendar</a>}
+        <CalendarLink event={event}/>
       </div>
     </div>
   </section>
@@ -106,11 +114,23 @@ export function Celebrations() {
         <path fill="currentColor" d="M111 1a4 4 0 1 0 4 4q-6 2-4-4Z"/>
       </svg>
       <h2>Nikah</h2>
-      <p className="mood">The beginning of our marriage</p>
+      <p className="mood">The sacred beginning of our marriage</p>
       <div className="event-date"><time dateTime={wedding.nikah.date}>{longDate(wedding.nikah.date)}</time></div>
+      <figure className="nikah-art">
+        <img width="1122" height="1402" loading="lazy" decoding="async"
+          src={import.meta.env.BASE_URL + 'nikah.webp'} alt="Ammar and Areej in ivory and gold under an arch of jasmine"/>
+      </figure>
       <Divider/>
       <p className="nikah-note">{wedding.nikah.note}</p>
     </article>}
+    {!single && <div className="sunset daybreak" aria-hidden="true">
+      <div className="gold-rule"/>
+      <svg viewBox="0 0 80 160" fill="none" stroke="currentColor">
+        <path d="M40 0v56m0 48v56M40 33l-6 10 6 9 6-9ZM40 108l-6 9 6 10 6-10Z"/>
+        <circle cx="40" cy="80" r="23" strokeDasharray="1 5"/>
+        <path d="M24 80a16 16 0 0 1 32 0ZM9 82h62M22 87h36M30 92h20"/>
+      </svg>
+    </div>}
     {wedding.events.map(event => <article key={event.id} id={event.id} tabIndex={-1}
       className={event.id === 'barat' ? 'stock' : 'ivory'}>
       {event.id === 'barat' ? <><Chandelier/><Chandelier small/></> :
@@ -120,11 +140,13 @@ export function Celebrations() {
       <EventDate event={event}/>
       <div className="facing">
         <figure className="event-art" style={{ '--silhouette': 'url(' + import.meta.env.BASE_URL + event.id + '.webp)' } as CSSProperties}>
+          <i className="art-arch" aria-hidden="true"/>
           <img className="event-couple" width="720" height="900" loading="lazy" decoding="async"
             src={import.meta.env.BASE_URL + event.id + '.webp'}
             alt={event.id === 'barat'
               ? 'Ammar and Areej walking arm in arm in a black sherwani and crimson lehenga'
               : 'Ammar in a navy suit beside Areej in a blush-pink lehenga holding a small bouquet'}/>
+          <i className="silk" aria-hidden="true"/>
         </figure>
         <EventSchedule event={event}/>
         <Venue event={event}/>

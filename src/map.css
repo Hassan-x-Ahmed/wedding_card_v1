@@ -61,5 +61,5 @@
   .atlas { padding-inline:4%; }
   .map-layout { grid-template-columns:1.7fr 1fr; gap:3%; }
   .street { height:440px; }
-  .atlas:not(:has(.map-tabs)) .locations { grid-column:1/-1; display:flex; justify-content:space-around; }
+  .atlas .locations:first-child, .atlas .map-layout:not(:has(.mount:not([hidden]),.diagram)) .locations { grid-column:1/-1; }
 }

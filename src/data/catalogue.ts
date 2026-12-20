@@ -17,8 +17,46 @@ export type Wedding = {
   city: string
   timeZone: string
   events: Celebration[]
-  note?: { lead: string; body: string }
+  copy: {
+    prelude: string; invitation: string; lead: string; body: string
+    countdown: string; farewell: string
+  }
   rsvp?: { url: string; instructions: string }
+}
+
+const copy: Record<Card, Wedding['copy']> = {
+  nikah: {
+    prelude: 'With the blessings of Allah Almighty and their families',
+    invitation: 'Request the honour of your presence at their Nikah ceremony.',
+    lead: 'With faith, we begin.',
+    body: 'As we make our vows, we would be honoured to have you beside us and to be remembered in your duas.',
+    countdown: 'Until our Nikah',
+    farewell: 'Thank you for keeping us in your prayers as we begin our married life.',
+  },
+  barat: {
+    prelude: 'Together with their families',
+    invitation: 'Cordially invite you to celebrate their wedding and Barat.',
+    lead: 'An evening we will cherish forever.',
+    body: 'When the Barat arrives, it’s your familiar faces we’ll look for. We hope you’ll join our families for dinner and celebration.',
+    countdown: 'Until the celebration begins',
+    farewell: 'We look forward to sharing this evening with you and the stories we’ll tell about it for years to come.',
+  },
+  valima: {
+    prelude: 'With love and gratitude',
+    invitation: 'Invite you to join them for their Valima reception.',
+    lead: 'Our first days together.',
+    body: 'We would love to gather our families and friends around the table for a celebratory lunch as we begin married life.',
+    countdown: 'Until we celebrate together',
+    farewell: 'We look forward to an afternoon of good company, family photographs and laughter with you.',
+  },
+  all: {
+    prelude: 'Together with their families',
+    invitation: 'Request the pleasure of your company as they celebrate their wedding.',
+    lead: 'From this moment, together.',
+    body: 'With grateful hearts and the blessings of our families, we invite you to share in the beginning of our forever.',
+    countdown: 'Our next celebration',
+    farewell: 'From the prayers at our Nikah to lunch at our Valima, we’re grateful to share these days with you.',
+  },
 }
 
 // Each day's first entry is its start. All instants specify the Karachi offset.
@@ -31,10 +69,7 @@ const wedding: Wedding = {
   names: ['Ammar', 'Areej'],
   city: 'Karachi',
   timeZone: 'Asia/Karachi',
-  note: {
-    lead: 'From this moment, together.',
-    body: 'With grateful hearts and the blessings of our families, we invite you to share in the beginning of our forever.',
-  },
+  copy: copy.all,
   events: [
     {
       id: 'barat', name: 'Barat', confirmed: true,
@@ -80,7 +115,7 @@ export function invitationFor(card: Card): Wedding {
   if (!cards.includes(card)) throw Error('Unknown invitation')
   if (card === 'all') return wedding
   return {
-    ...wedding, card,
+    ...wedding, card, copy: copy[card],
     nikah: card === 'nikah' ? wedding.nikah : undefined,
     events: wedding.events.filter(event => event.id === card),
   }

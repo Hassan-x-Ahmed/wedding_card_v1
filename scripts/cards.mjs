@@ -3,6 +3,7 @@ import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import { build, createServer, loadEnv } from 'vite'
 import { cards, invitationFor } from '../src/data/catalogue.ts'
+import { stationery } from './stationery.mjs'
 import { verify } from './verify-card.mjs'
 
 const [, , command, selected] = process.argv
@@ -35,8 +36,9 @@ async function makeCard(card, route) {
   process.env.INVITE_PAGE_URL = root ? new URL(route, root).href : ''
   await build({ logLevel: 'warn', build: { outDir: output, copyPublicDir: false } })
   const files = ['licenses', 'lattice.svg', 'monogram.png', 'paper-texture.webp', 'pavilion.webp',
-    'seal.svg', 'together.png', ...data.events.map(e => e.id + '.webp')]
+    'seal.svg', ...data.events.map(e => e.id + '.webp')]
   for (const file of files) await cp('public/' + file, output + file, { recursive: true })
+  await stationery(data, output)
   const result = spawnSync(process.execPath, ['scripts/prerender.mjs'], {
     stdio: 'inherit', env: { ...process.env, INVITE_OUTPUT: output },
   })
@@ -47,9 +49,23 @@ async function makeCard(card, route) {
 }
 
 if (command === 'dev') {
-  invitationFor(selected)
+  // Keep development renders outside public/ and serve only this invitation's files.
+  const directory = 'node_modules/.tmp/invitations/' + selected + '/'
+  const generated = await stationery(invitationFor(selected), directory)
   process.env.INVITE_CARD = selected
-  const server = await createServer()
+  const server = await createServer({ plugins: [{
+    name: 'local-stationery',
+    configureServer(dev) {
+      dev.middlewares.use((req, res, next) => {
+        const name = req.url.split('?')[0].slice(1)
+        if (!generated.includes(name)) return next()
+        readFile(directory + name).then(bytes => {
+          res.setHeader('Content-Type', name.endsWith('.jpg') ? 'image/jpeg' : 'image/webp')
+          res.end(bytes)
+        }, next)
+      })
+    },
+  }] })
   await server.listen()
   server.printUrls()
 } else if (command === 'links' || command === 'build') {

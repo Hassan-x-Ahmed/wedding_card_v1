@@ -14,12 +14,19 @@ export async function verify(output, data, url) {
   const files = await readdir(output)
   assert.ok(html.includes('data-card="' + data.card + '"'))
   assert.ok(html.includes(metadata(data).title.replaceAll('&', '&amp;')))
-  assert.ok(html.includes('together.png') && files.includes('together.png'))
+  assert.ok(html.includes('portrait-640.webp') && files.includes('portrait-1122.webp'))
+  assert.ok(!files.includes('together.png') && !html.includes('together.png'))
+  assert.equal(files.includes('nikah.webp'), Boolean(data.nikah))
+  for (const prefix of ['share-', 'invitation-']) {
+    const expected = prefix + data.card + '.jpg'
+    assert.deepEqual(files.filter(f => f.startsWith(prefix)), [expected])
+    if (prefix === 'invitation-') assert.ok(html.includes('href="./' + expected + '"'))
+  }
   assert.ok(!files.includes('together.webp') && !files.includes('share.jpg'))
   assert.ok(!html.includes('%BASE_URL%') && !html.includes('/src/main.tsx'))
   assert.ok(html.includes('id="venue"') === Boolean(data.events.length))
-  assert.equal((html.match(/download="[^"]+\.ics"/g) ?? []).length, data.events.length)
-  if (url) assert.ok(html.includes(url + 'monogram.png'))
+  assert.equal((html.match(/download="[^"]+\.ics"/g) ?? []).length, data.events.length + Number(data.events.length > 1))
+  if (url) assert.ok(html.includes(url + 'share-' + data.card + '.jpg'))
   const ids = celebrations(data).map(e => e.id)
   const all = invitationFor('all')
   for (const e of celebrations(all)) {

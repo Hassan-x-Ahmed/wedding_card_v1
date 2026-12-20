@@ -1,24 +1,49 @@
-import { celebrations, wedding, couple, occasion, single } from '../data/wedding'
-import { dates } from '../data/venues'
+import { useRef } from 'react'
+import { celebrations, wedding, couple, eventTime, longDate, single } from '../data/wedding'
 import { Engraving, Divider } from './Engraving'
 import { Seal } from './Ornaments'
+
+const entries = celebrations()
+const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat('en-GB', { ...options, timeZone: wedding.timeZone }).format(new Date(date))
+
+function InvitationDates() {
+  if (!single) return <>
+    <p className="dates">{format(entries[0].date, { month: 'long', year: 'numeric' })}</p>
+    <nav className="date-strip" aria-label="Jump to a celebration">
+      {entries.map(e => <a key={e.id} href={'#' + e.id} aria-label={e.name + ', ' + longDate(e.date)}>
+        <span>{e.name}</span>
+        <time dateTime={e.date}>{format(e.date, { day: '2-digit' })}</time>
+        <small>{format(e.date, { weekday: 'long' })}</small>
+      </a>)}
+    </nav>
+    <p className="city">{wedding.city}, Pakistan</p>
+  </>
+  const item = entries[0]
+  const event = wedding.events[0]
+  return <>
+    <time className="dates" dateTime={item.date}>{longDate(item.date)}</time>
+    {event ? <>
+      <p className="hours">{eventTime(item.date)}{event.end && ' – ' + eventTime(event.end)}</p>
+      <p className="hero-venue">{event.venue.name}, {wedding.city}</p>
+    </> : <p className="city">{wedding.city}, Pakistan</p>}
+    <nav className="shortcuts" aria-label="Invitation details">
+      <a href={'#' + item.id}>{event ? 'Schedule' : 'Ceremony'}</a>
+      {event && <a href="#venue">Venue</a>}
+    </nav>
+  </>
+}
 
 export function InvitationHero() {
   return <header className="hero ivory">
     <Engraving/>
     <div className="hero-text">
-      <p className="families">Together with their families</p>
+      <p className="families">{wedding.copy.prelude}</p>
       <h1 id="couple" tabIndex={-1}>{wedding.names[0]} <em>&amp;</em> {wedding.names[1]}</h1>
-      <p className="invite">{single ? <>Invite you to join them<br/> for their {occasion}.</> :
-        <>Request the pleasure of your company<br/> as they begin their journey together.</>}</p>
+      <p className="invite">{wedding.copy.invitation}</p>
       <div className="date-group">
         <Divider/>
-        <p className="dates">{dates()}</p>
-        <p className="city">{wedding.city}, Pakistan</p>
-        <nav className="shortcuts" aria-label="Celebrations">
-          {celebrations().map(e => <a key={e.id} href={'#' + e.id}>{e.name}</a>)}
-          {single && wedding.events.length > 0 && <a href="#venue">Venue</a>}
-        </nav>
+        <InvitationDates/>
         <a className="explore" href="#blessing" aria-label="Continue to the blessing">
           <svg width="17" height="22" viewBox="0 0 17 22" fill="none" stroke="currentColor" aria-hidden="true">
             <path d="M8.5 1v19m-6-6 6 6 6-6"/>
@@ -39,45 +64,56 @@ export function Blessing() {
   </section>
 }
 
-function Signature({ id }: { id: string }) {
+function Signature() {
+  // Centre-line pen strokes, in writing order. The accessible names remain plain text.
   return <p className="signature">
     <span className="sr-only">{couple}</span>
-    <svg viewBox="0 0 300 68" aria-hidden="true">
-      <mask id={id} maskUnits="userSpaceOnUse" x="0" y="0" width="300" height="68">
-        <path className="pen" pathLength="1" stroke="white" fill="none" strokeWidth="56" strokeLinecap="round"
-          d="M-35 39 Q15 45 43 23 L35 41 Q55 27 68 40 T108 32 L119 39 Q144 17 152 39 T193 20 L180 42 Q207 27 220 40 T263 24 L256 55 L335 30"/>
-      </mask>
-      <text fill="currentColor" x="150" y="45" textAnchor="middle" textLength="263" lengthAdjust="spacingAndGlyphs"
-        mask={'url(#' + id + ')'}>{couple}</text>
+    <svg viewBox="0 0 314 76" fill="none" stroke="currentColor" strokeLinecap="round"
+      strokeLinejoin="round" strokeWidth="1.9" aria-hidden="true">
+      <path className="pen" pathLength="1" d="M4 51C13 59 42 9 42 12C42 18 27 54 40 48M9 42Q24 38 51 36M43 48L51 32L46 43Q64 22 58 37L54 45Q73 22 66 39T77 33L71 46Q91 22 84 38L81 45Q99 23 93 40Q90 51 103 36M115 34C109 28 95 48 105 46Q110 45 117 33Q109 53 124 39L129 30Q123 38 140 32"/>
+      <path className="pen" pathLength="1" d="M169 47C160 48 146 20 158 21C174 22 143 37 149 45Q155 55 170 33M165 34L175 32"/>
+      <path className="pen" pathLength="1" d="M178 50C189 57 220 8 219 12C217 23 204 55 216 47M184 42Q203 37 227 36M217 46L228 30Q222 38 237 32L231 43C247 38 245 27 236 34C222 50 242 51 255 34C265 25 262 39 249 40Q243 56 277 32C269 58 251 79 251 64Q251 55 289 39M279 24L280 23M207 63Q258 49 309 52"/>
     </svg>
   </p>
 }
 
-const jasmineArch = 'M561 10 C548 51 461 44 448 104 Q372 71 322 154 Q247 140 211 224 Q90 237 95 316 Q48 351 53 434 L53 1090 Q13 1238 146 1368'
+const jasmineArch = 'M561 10 C548 51 461 44 448 104 Q372 71 322 154 Q247 140 211 224 Q90 237 95 316 Q48 351 53 434 L53 1090'
 
 export function Note() {
-  if (!wedding.note) return null
+  const viewer = useRef<HTMLDialogElement>(null)
+  const base = import.meta.env.BASE_URL
+  const alt = 'Ammar and Areej in embroidered wedding attire beneath a golden jasmine arch'
   return <section className="note ivory" id="our-beginning" tabIndex={-1} aria-label="Our beginning">
     <figure className="portrait">
-      <img width="1122" height="1402" loading="lazy" decoding="async"
-        alt="A faceless portrait of Ammar and Areej in embroidered wedding attire beneath a golden jasmine arch"
-        src={import.meta.env.BASE_URL + 'together.png'}/>
+      <img width="1122" height="1402" loading="lazy" decoding="async" alt={alt}
+        srcSet={base + 'portrait-640.webp 640w, ' + base + 'portrait-1122.webp 1122w'}
+        sizes="(max-width: 482px) 85vw, 410px" src={base + 'portrait-1122.webp'}/>
       <svg viewBox="0 0 1122 1402" aria-hidden="true" stroke="currentColor" fill="none" strokeWidth="3">
         <path pathLength="1" d={jasmineArch}/>
         <path pathLength="1" d={jasmineArch} transform="translate(1122 0) scale(-1 1)"/>
       </svg>
+      <i className="silk" aria-hidden="true"/>
+      {typeof window !== 'undefined' && <button className="expand-art" aria-label="Enlarge portrait"
+        onClick={() => viewer.current?.showModal()}>⤢</button>}
     </figure>
-    <div className="letter"><h2>{wedding.note.lead}</h2><p>{wedding.note.body}</p><Signature id="note-ink"/></div>
+    <dialog ref={viewer} aria-label="Wedding portrait" onClick={e => {
+      if (e.target === e.currentTarget) viewer.current?.close()
+    }}>
+      <img loading="lazy" src={base + 'portrait-1122.webp'} alt={alt}/>
+      <button onClick={() => viewer.current?.close()} aria-label="Close portrait">×</button>
+    </dialog>
+    <div className="letter"><h2>{wedding.copy.lead}</h2><p>{wedding.copy.body}</p><Signature/></div>
   </section>
 }
 
 export function Closing({ replay }: { replay?: () => void }) {
   return <footer className="stock">
     <div className="pavilion"><img width="372" height="265" loading="lazy" alt="" src={import.meta.env.BASE_URL + 'pavilion.webp'}/></div>
-    <h2>With love and gratitude</h2>
-    <p>Your presence and prayers will make our celebration truly special.</p>
-    <p>We look forward to beginning this beautiful chapter with you.</p>
-    <Signature id="closing-ink"/>
+    <h2>With love,</h2>
+    <p>{wedding.copy.farewell}</p>
+    <Signature/>
+    <a className="save-card" download={'Ammar-Areej-' + wedding.card + '.jpg'}
+      href={import.meta.env.BASE_URL + 'invitation-' + wedding.card + '.jpg'}>Download invitation</a>
     {wedding.rsvp && <a className="action" href={wedding.rsvp.url}>RSVP · {wedding.rsvp.instructions}</a>}
     <Seal lazy/>
     {replay && <button className="replay" aria-label="Replay opening" title="Replay opening" onClick={replay}>↻</button>}

@@ -124,3 +124,22 @@ test('Nikah is date-only and rolls over after the entire Karachi day', () => {
   assert.equal(invitationCountdown(day, invitationFor('valima')).event.id, 'valima')
   assert.equal(invitationCountdown(Date.parse(barat.end), invitationFor('barat')), null)
 })
+
+test('one calendar groups only confirmed times and preserves individual event IDs', () => {
+  const both = calendar(wedding.events, 0)
+  assert.equal((both.match(/BEGIN:VCALENDAR/g) ?? []).length, 1)
+  assert.equal((both.match(/BEGIN:VEVENT/g) ?? []).length, 2)
+  for (const event of wedding.events) {
+    assert.ok(both.includes(calendar(event, 0).match(/UID:.+/)[0]))
+  }
+  assert.doesNotMatch(both, /Nikah|20270109/)
+  assert.equal(calendar(invitationFor('nikah').events, 0), null)
+  assert.equal(calendar([{ ...barat, confirmed:false }, valima], 0), calendar(valima, 0))
+})
+
+test('each invitation has its own message and farewell', () => {
+  const cards = ['nikah', 'barat', 'valima', 'all'].map(id => invitationFor(id))
+  for (const part of ['invitation', 'lead', 'body', 'farewell', 'countdown']) {
+    assert.equal(new Set(cards.map(data => data.copy[part])).size, 4)
+  }
+})

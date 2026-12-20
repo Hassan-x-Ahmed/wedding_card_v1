@@ -17,6 +17,8 @@ try {
     h('div', { className: 'spread' }, h(Blessing), h(Note), h(Celebrations), h(VenueMap, { staticOnly:true }), h(Closing))))
   const page = await readFile(process.env.INVITE_OUTPUT + '/index.html', 'utf8')
   const fallback = markup.replaceAll('src="/', 'src="./').replaceAll('url(/', 'url(./')
+    .replaceAll('srcSet="/', 'srcSet="./').replaceAll('srcset="/', 'srcset="./')
+    .replaceAll(', /portrait-', ', ./portrait-').replaceAll('href="/invitation-', 'href="./invitation-')
   await writeFile(process.env.INVITE_OUTPUT + '/index.html', page.replace('<div id="root"></div>', () => '<div id="root">' + fallback + '</div>'))
 } finally {
   await server.close()

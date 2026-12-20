@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { wedding, type Celebration } from '../data/wedding'
 import { mapHash, selectedVenue, shortDate } from '../data/venues'
-import { Directions, EventDate } from './Details'
+import { CalendarLink, Directions, EventDate } from './Details'
 import { Icon } from './Ornaments'
 import type { Chart } from './streetMap'
 
@@ -10,10 +10,11 @@ function VenueDiagram({ selected, choose }: { selected?: Celebration; choose: (e
   const points = wedding.events.flatMap(event => event.venue.coordinates
     ? [{ event, lat:event.venue.coordinates[0], lon:event.venue.coordinates[1] }] : [])
   if (points.length < 2) return <p className="unavailable">Open your venue in Google Maps.</p>
-  const lat = (points[0].lat + points[1].lat) / 2
-  const lon = (points[0].lon + points[1].lon) / 2
+  const centre = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2
+  const lat = centre(points.map(p => p.lat))
+  const lon = centre(points.map(p => p.lon))
   const k = Math.cos(lat * Math.PI / 180)
-  const span = Math.max(Math.abs(points[0].lon - lon) * k, Math.abs(points[0].lat - lat), .0001)
+  const span = Math.max(.0001, ...points.map(p => Math.max(Math.abs(p.lon - lon) * k, Math.abs(p.lat - lat))))
   return <div className="unavailable diagram" role="group" aria-label="Relative venue locations in Karachi">
     <div className="plot">
       <svg className="compass" aria-hidden="true" viewBox="0 0 48 70" fill="none" stroke="currentColor">
@@ -48,11 +49,11 @@ function Address({ event }: { event: Celebration }) {
     }
   }
   return <div className="place">
-    <p className="subtitle">{event.name}</p>
-    <h3>{event.venue.name}</h3>
-    <EventDate event={event}/>
+    {!onlyVenue && <><p className="subtitle">{event.name}</p>
+      <h3>{event.venue.name}</h3><EventDate event={event}/></>}
     <address ref={address}>{event.venue.address}</address>
-    <Directions event={event} full/>
+    <Directions event={event} full={!onlyVenue}/>
+    {onlyVenue && <CalendarLink event={event}/>} 
     {typeof window !== 'undefined' && <button onClick={copy} aria-live="polite">{message}</button>}
   </div>
 }
@@ -158,10 +159,17 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
 
   return <section className="atlas ivory" id="venue" tabIndex={-1} aria-labelledby="atlas-title">
     {wedding.events.map(e => <span className="map-anchor" id={'map-' + e.id} key={e.id}/>)}
-    <h2 id="atlas-title">Join us in Karachi</h2>
-    <p>{onlyVenue ? 'Find your way to ' + onlyVenue.venue.name + '.' : staticOnly ? 'Open either venue in Google Maps.' : 'Select your celebration to explore the venue and get directions.'}</p>
+    {onlyVenue ? <>
+      <span id={onlyVenue.id + '-venue'} className="map-anchor"/>
+      <p className="subtitle">{onlyVenue.name} venue</p>
+      <h2 id="atlas-title">{onlyVenue.venue.name}</h2>
+      <EventDate event={onlyVenue}/>
+    </> : <>
+      <h2 id="atlas-title">Join us in Karachi</h2>
+      <p>{staticOnly ? 'Open a venue in Google Maps.' : 'Choose a celebration for directions.'}</p>
+    </>}
     {!staticOnly && !onlyVenue && <div className="map-tabs" role="group" aria-label="Venue selection">
-      <button aria-pressed={!event} onClick={() => choose()} aria-label="Show both venues">Both<span> venues</span></button>
+      <button aria-pressed={!event} onClick={() => choose()} aria-label="Show all venues">All<span> venues</span></button>
       {wedding.events.map(e => <button key={e.id} aria-pressed={event === e} onClick={() => choose(e)}
         aria-label={e.name + ' · ' + shortDate(e)}>
         <Icon name={e.id === 'barat' ? 'lantern' : 'jasmine'}/>{e.name}<span> · {shortDate(e)}</span>
@@ -180,10 +188,14 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
       </div>}
       {status === 'failed' && <VenueDiagram selected={event} choose={choose}/>}
       <div className="locations" key={event?.id ?? 'both'}>
-        <span role="status" className="sr-only">{event?.venue.name ?? 'Both venues'}</span>
+        <span role="status" className="sr-only">{event?.venue.name ?? 'All venues'}</span>
         {(event ? [event] : wedding.events).map(e => <Address key={e.id} event={e}/>)}
-        {!onlyVenue && event && <button className="both" onClick={() => choose()}>Show both</button>}
+        {!onlyVenue && event && <button className="both" onClick={() => choose()}>Show all venues</button>}
       </div>
     </div>
+    {!onlyVenue && <div className="calendar-set">
+      <CalendarLink/>
+      <small>{wedding.events.map(e => e.name).join(' & ')}{wedding.nikah && ' · Nikah time to follow'}</small>
+    </div>}
   </section>
 }

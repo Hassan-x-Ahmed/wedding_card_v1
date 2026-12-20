@@ -25,8 +25,8 @@ export default defineConfig(({ mode }) => {
         const tags = {
           'og:title': title, 'og:description': description, 'og:type': 'website',
           ...(url && {
-            'og:url': url.href, 'og:image': new URL('monogram.png', url).href,
-            'og:image:width': '365', 'og:image:height': '283', 'og:image:alt': title,
+            'og:url': url.href, 'og:image': new URL('share-' + card + '.jpg', url).href,
+            'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': title,
           }),
         }
         return {

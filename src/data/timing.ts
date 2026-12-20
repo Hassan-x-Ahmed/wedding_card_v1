@@ -37,7 +37,16 @@ function fold(line: string) {
   return result
 }
 
-export function calendar(data: Celebration, now: number) {
+export function calendar(data: Celebration | Celebration[], now: number) {
+  const items = (Array.isArray(data) ? data : [data]).flatMap(e => calendarEntry(e, now) ?? [])
+  if (!items.length) return null
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gatefold//Wedding//EN',
+    ...items, 'END:VCALENDAR', '',
+  ].map(fold).join('\r\n')
+}
+
+function calendarEntry(data: Celebration, now: number) {
   const start = instant(data.schedule[0]?.start)
   const end = instant(data.end)
   if (!data.confirmed || !(end > start)) return null
@@ -45,14 +54,13 @@ export function calendar(data: Celebration, now: number) {
     instant(e.start) < end && (!i || instant(e.start) > instant(all[i - 1].start)))
   if (!valid) return null
   return [
-    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Gatefold//Wedding//EN',
     'BEGIN:VEVENT', 'UID:' + utc(start) + '-aa@wedding-card.local',
     'DTSTAMP:' + utc(now), 'DTSTART:' + utc(start), 'DTEND:' + utc(end),
     'SUMMARY:' + escapeText(couple + ' | ' + data.name),
     'LOCATION:' + escapeText(data.venue.name + ', ' + data.venue.address),
     'URL:' + directions(data),
-    'END:VEVENT', 'END:VCALENDAR', '',
-  ].map(fold).join('\r\n')
+    'END:VEVENT',
+  ]
 }
 
 // Count calendar days in Karachi without implying a start time for the Nikah.
