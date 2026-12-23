@@ -199,7 +199,10 @@ async function verifyScroll(page, url) {
       const box = el.getBoundingClientRect()
       scrollTo(0, box.top + scrollY + box.height * f - innerHeight / 2)
       for (let i=0;i<5;i++) await new Promise(r => requestAnimationFrame(r))
-      await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode()))
+      await Promise.all([...el.querySelectorAll('img')].filter(img=>img.getClientRects().length).map(img=>{
+        img.loading = 'eager'
+        return Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Image did not load')),5000))])
+      }))
     },fraction)
     if (screenshot) frames.push(await page.screenshot())
   }
