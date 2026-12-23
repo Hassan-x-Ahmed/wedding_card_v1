@@ -136,7 +136,6 @@ export function Note() {
       {typeof window !== 'undefined' && <button className="expand-art" aria-label="Enlarge portrait"
         onClick={() => viewer.current?.showModal()}>⤢</button>}
     </figure>
-    </SceneTrack>
     <dialog ref={viewer} aria-label="Wedding portrait" onClick={e => {
       if (e.target === e.currentTarget) viewer.current?.close()
     }}>
@@ -144,6 +143,7 @@ export function Note() {
       <button onClick={() => viewer.current?.close()} aria-label="Close portrait">×</button>
     </dialog>
     <div className="letter"><h2>{wedding.copy.lead}</h2><p>{wedding.copy.body}</p><Signature/></div>
+    </SceneTrack>
   </section>
 }
 

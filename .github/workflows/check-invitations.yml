@@ -23,8 +23,6 @@ jobs:
           VITE_SITE_URL: https://example.org/
       - run: npm run lint
       - run: npm run test:browser
-      - name: Inspect phone scenes
-        run: base64 -w 4000 node_modules/.tmp/scroll.jpg | sed 's/^/ScrollProof /'
       - name: Prepare a separate temporary Netlify Drop build
         run: |
           node scripts/cards.mjs build
@@ -37,6 +35,7 @@ jobs:
           path: |
             dist/
             phone-links.html
+            scroll-preview.jpg
       - name: Check Vite development assets
         run: |
           node scripts/cards.mjs dev nikah &

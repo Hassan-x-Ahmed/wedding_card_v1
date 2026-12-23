@@ -208,7 +208,7 @@ async function verifyScroll(page, url) {
   await seek('.blessing',.64,true)
   await seek('.portrait-track',.18)
   const first = await pose()
-  await seek('.portrait-track',.5,true)
+  await seek('.portrait-track',.61,true)
   await seek('.portrait-track',.72)
   const later = await pose()
   assert.ok(later > first + .025,'Portrait should move forward during the swipe')
@@ -217,7 +217,17 @@ async function verifyScroll(page, url) {
   await seek('.schedule',.05,true)
   const threads = await page.locator('li .thread').evaluateAll(nodes => nodes.map(el=>Number(el.style.getPropertyValue('--progress'))))
   assert.ok(threads[0]>.95 && threads.at(-1)<.98, 'Schedule follows the viewport')
-  await seek('.farewell-track',.52,true)
+  await seek('.farewell-track',.58,true)
+  for (const [width,height] of [[320,568],[844,390],[390,844],[1440,900]]) {
+    await page.setViewportSize({width,height})
+    const layout = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      getComputedStyle(document.querySelector('.portrait-sheet')).position,
+    ])
+    assert.ok(layout[0] <= width+1, 'Scroll layout overflow at '+width)
+    assert.equal(layout[1],height<650 ? 'static' : 'sticky')
+  }
+  await page.setViewportSize({width:390,height:844})
   await page.locator('.hero a[href="#venue"]').click()
   await page.waitForFunction(()=>document.activeElement.id==='venue')
   await page.locator('.atlas .calendar-link').waitFor()
@@ -240,6 +250,6 @@ async function verifyScroll(page, url) {
   assert.equal(await page.locator('.cover').count(),0)
   const proof = await sharp({create:{width:390*4,height:844,channels:3,background:'#231111'}})
     .composite(frames.map((input,i)=>({input,left:i*390,top:0}))).png().toBuffer()
-  await sharp(proof).resize(1000).jpeg({quality:76}).toFile('node_modules/.tmp/scroll.jpg')
+  await sharp(proof).jpeg({quality:90}).toFile('scroll-preview.jpg')
   console.log('Verified scroll reversal, timeline, shortcuts, motion preference and original Barat')
 }

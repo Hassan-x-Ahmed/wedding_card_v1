@@ -21,7 +21,7 @@ Check a slow swipe and a fast swipe, reverse through the portrait, tap the sched
 
 Connect the computer and phones to the same trusted Wi-Fi network. Run `npm ci`, then `npm run phone`. Open `.phone-links.local.html` in a browser on the computer and scan a QR code. The terminal also prints both Barat versions and the other three links. Keep it running until finished and stop with Ctrl+C. Only the built site is served. If a VPN or virtual adapter is selected, set `PHONE_IP` to your computer's private Wi-Fi IPv4 address before running the command. The QR sheet stays outside the site.
 
-For testing away from home, download the **phone-test** artifact on a successful GitHub Actions run. Extract it, upload only `dist` to Netlify Drop, then open `phone-links.html` locally and enter the HTTPS site address. The artifact and all test paths are visible to users who can download the artifact. Each review build uses fresh test paths. Use the seeded Netlify build for distribution and to embed the correct public QR code in each saved invitation.
+For testing away from home, download the **scroll-phone-test** artifact on a successful GitHub Actions run. Extract it, upload only `dist` to Netlify Drop, then open `phone-links.html` locally and enter the HTTPS site address. The artifact and all test paths are visible to users who can download the artifact. Each review build uses fresh test paths. Use the seeded Netlify build for distribution and to embed the correct public QR code in each saved invitation.
 
 Earlier design references include the [mobile invitations](docs/v3/mobile.jpg), [sharing images](docs/v3/sharing.jpg) and [downloadable cards](docs/v3/downloads.jpg). The mobile views show the first screen after opening.
 

@@ -25,7 +25,7 @@ export function mountProcession(main: HTMLElement) {
     .from('.blessing .divider',{scaleX:.2},.2)
   scene('.parents','top 96%','bottom 66%')
     .from('.parents',{y:24,rotation:-1.7,scale:.95},0)
-    .from('.parents strong',{y:12,opacity:.42,stagger:.32,duration:.58},.08)
+    .from('.parents strong',{y:12,opacity:.75,stagger:.32,duration:.58},.08)
     .from('.parents .divider',{scaleX:0,duration:.4},.32)
 
   // The sticky illustration stays within its track. Measure the track,
@@ -41,8 +41,8 @@ export function mountProcession(main: HTMLElement) {
     .fromTo('.portrait .silk',{backgroundPosition:'100% 0%'},{backgroundPosition:'0% 0%',duration:.36},.5)
     .to('.portrait .silk',{opacity:.54,duration:.18,repeat:1,yoyo:true},.5)
     .to('.portrait img',{scale:1,duration:.2},.8)
-  scene('.letter','top 98%','bottom 64%')
-    .from('.letter h2,.letter>p:not(.signature)',{y:18,opacity:.5,duration:.48,stagger:.1},0)
+  scene('.portrait-track','top 51%','bottom 81%')
+    .from('.letter h2,.letter>p:not(.signature)',{y:18,opacity:.65,duration:.48,stagger:.1},0)
     .fromTo('.letter .pen',{strokeDashoffset:1},{strokeDashoffset:0,stagger:.15,duration:.27},.43)
   if (main.querySelector('.countdown span')) {
     scene('.countdown','top 98%','bottom 74%')
@@ -65,11 +65,11 @@ export function mountProcession(main: HTMLElement) {
       .fromTo(row.querySelector('.thread')!,{'--progress':0},{'--progress':1},.23)
   }
   scene('.farewell-track','top 89%','bottom 28%')
-    .fromTo('.farewell img',{scale:1.13},{scale:1},0)
+    .fromTo('.farewell img',{scale:1.105},{scale:1},0)
     .fromTo('.farewell i',{y:0,rotation:-45},{y:(i:number)=>145+i*32,
       x:(i:number)=>i===1?-33:28,rotation:190,duration:.66,stagger:.09},.08)
     .to('.farewell i',{opacity:.92,repeat:1,yoyo:true,duration:.33,stagger:.09},.08)
-    .from('.farewell h3,.farewell p',{opacity:.42,y:12,stagger:.06,duration:.32},.38)
+    .from('.farewell h3,.farewell p',{opacity:.68,y:12,stagger:.06,duration:.32},.38)
 
   // Leave the entire atlas alone, including its touch and fullscreen handlers.
   scene('footer','top 98%','clamp(bottom 98%)')

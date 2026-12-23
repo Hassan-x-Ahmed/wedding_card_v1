@@ -1,6 +1,8 @@
 /* The veil sits below the original tap surface. A tap bypasses it immediately. */
 .arrival-veil,.prayer-arch,.garden { display:none; }
-.portrait-track { width:min(100%,410px); }
+.portrait-track { width:100%; }
+.portrait-sheet { display:grid; grid-template-columns:minmax(0,1fr); gap:24px; justify-items:center; }
+.portrait-sheet .portrait { min-width:0; }
 @media (prefers-reduced-motion:no-preference) {
   .arrival-veil {
     display:block; pointer-events:none; position:absolute; inset:0; z-index:4;
@@ -52,13 +54,13 @@
   }
   /* Only the two illustration scenes pause. Short screens retain natural flow. */
   @media (min-height:650px) {
-    .procession .portrait-track { width:min(100%,410px,49svh); }
+    .procession .portrait-track .portrait { width:min(100%,410px,43svh); }
     .procession .portrait-track::after,.procession .farewell-track::after {
-      display:block; content:''; height:min(42svh,390px);
+      display:block; content:''; height:min(32svh,290px);
     }
-    .procession .portrait-track .portrait { position:sticky; top:18svh; }
-    .procession .farewell-track::after { height:min(24svh,210px); }
-    .procession .farewell-track .farewell { position:sticky; top:7svh; }
+    .procession .portrait-sheet { position:sticky; top:6svh; }
+    .procession .farewell-track::after { height:min(16svh,150px); }
+    .procession .farewell-track .farewell { position:sticky; top:clamp(30px,16svh,150px); }
   }
 }
 @keyframes lift-veil { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
