@@ -10,7 +10,7 @@ export function mountMotion() {
   media.add('(prefers-reduced-motion: no-preference)', () => {
     let active = true
     const targets = main.querySelectorAll<HTMLElement>(
-      '.blessing,.portrait,.letter,.countdown,article,.nikah-art,.event-art,li,.venue,.atlas,footer,footer .seal'
+      '.parents,.dua,.vignette,.keepsake,.blessing,.portrait,.letter,.countdown,article,.nikah-art,.event-art,li,.venue,.atlas,footer,footer .seal'
     )
     // A fragment jump should land on finished stationery, even on a slow device.
     const finish = (element: HTMLElement) => {

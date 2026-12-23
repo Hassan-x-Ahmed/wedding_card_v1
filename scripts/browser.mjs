@@ -29,6 +29,21 @@ try {
     const ids = card === 'all' ? ['nikah','barat','valima'] : [card]
     assert.deepEqual(await page.locator('article').evaluateAll(items => items.map(e => e.id)), ids)
     assert.equal(await page.locator('.cover').count(), 0)
+    assert.equal(await page.locator('.parents').count(),1)
+    assert.equal(await page.locator('.dua').count(),Number(ids.includes('nikah')))
+    assert.equal(await page.locator('.farewell').count(),Number(ids.includes('barat')))
+    assert.equal(await page.locator('.luncheon').count(),Number(ids.includes('valima')))
+    assert.equal(await page.locator('article>.chapter').count(),card === 'all' ? 3 : 0)
+    if (card === 'all') await page.locator('.date-strip a[aria-current][href="#nikah"]').waitFor()
+    if (proofs && card === 'all') {
+      for (const name of ['parents','dua','farewell','luncheon','help']) {
+        const figure = page.locator('.'+name)
+        await figure.scrollIntoViewIfNeeded()
+        await figure.evaluate(el => Promise.all([...el.querySelectorAll('img')].map(img=>img.decode())))
+        await writeFile('node_modules/.tmp/' + name + '.jpg', await figure.screenshot({type:'jpeg'}))
+      }
+      await page.evaluate(()=>scrollTo(0,0))
+    }
     assert.equal(await page.locator('.atlas').count(), Number(card !== 'nikah'))
     const save = await page.locator('.save-card').getAttribute('href')
     assert.ok(save.endsWith('invitation-' + card + '.jpg'))

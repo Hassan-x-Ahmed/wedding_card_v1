@@ -11,6 +11,8 @@ node_modules
 dist
 dist-ssr
 *.local
+.phone-links.local.html
+phone-links.html
 
 # Editor directories and files
 .vscode/*

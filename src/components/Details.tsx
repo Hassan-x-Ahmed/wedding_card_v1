@@ -113,15 +113,21 @@ export function Celebrations() {
         </g>)}
         <path fill="currentColor" d="M111 1a4 4 0 1 0 4 4q-6 2-4-4Z"/>
       </svg>
+      {!single && <p className="chapter">Chapter I · The Promise</p>}
       <h2>Nikah</h2>
       <p className="mood">The sacred beginning of our marriage</p>
       <div className="event-date"><time dateTime={wedding.nikah.date}>{longDate(wedding.nikah.date)}</time></div>
-      <figure className="nikah-art">
+      {!single && <figure className="nikah-art">
         <img width="1122" height="1402" loading="lazy" decoding="async"
           src={import.meta.env.BASE_URL + 'nikah.webp'} alt="Ammar and Areej in ivory and gold under an arch of jasmine"/>
-      </figure>
+      </figure>}
       <Divider/>
       <p className="nikah-note">{wedding.nikah.note}</p>
+      <section className="dua" aria-label="Wedding dua">
+        <Divider/>
+        <p dir="rtl" lang="ar">بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+        <p>May Allah bless you, shower His blessings upon you, and unite you both in goodness.</p>
+      </section>
     </article>}
     {!single && <div className="sunset daybreak" aria-hidden="true">
       <div className="gold-rule"/>
@@ -135,9 +141,11 @@ export function Celebrations() {
       className={event.id === 'barat' ? 'stock' : 'ivory'}>
       {event.id === 'barat' ? <><Chandelier/><Chandelier small/></> :
         <><Bouquet className="top"/><Bouquet className="top mirror"/></>}
+      {!single && <p className="chapter">{event.id === 'barat' ? 'Chapter II · The Celebration' : 'Chapter III · The Beginning'}</p>}
       <h2>{event.name}</h2>
       <p className="mood">{event.id === 'barat' ? 'An evening of celebration' : 'An afternoon of love and gratitude'}</p>
       <EventDate event={event}/>
+      {event.id === 'barat' && <p className="arrival">Please join us at {eventTime(event.schedule[0].start)} to welcome the Barat at {eventTime(event.schedule[1].start)}.</p>}
       <div className="facing">
         <figure className="event-art" style={{ '--silhouette': 'url(' + import.meta.env.BASE_URL + event.id + '.webp)' } as CSSProperties}>
           <i className="art-arch" aria-hidden="true"/>
@@ -148,10 +156,23 @@ export function Celebrations() {
               : 'Ammar in a navy suit beside Areej in a blush-pink lehenga holding a small bouquet'}/>
           <i className="silk" aria-hidden="true"/>
         </figure>
+        {event.id === 'valima' && <figure className="luncheon vignette">
+          <img width="1672" height="941" loading="lazy" alt="A sunlit wedding table with blush roses and navy napkins" src={import.meta.env.BASE_URL + 'lunch.webp'}/>
+        </figure>}
         <EventSchedule event={event}/>
         <Venue event={event}/>
       </div>
       <Divider/>
+      {event.id === 'barat' ? <section className="farewell vignette">
+        <img width="1672" height="941" loading="lazy" alt="Ammar and Areej walking hand in hand beneath golden lights" src={import.meta.env.BASE_URL + 'rukhsati.webp'}/>
+        <i/><i/><i/>
+        <p className="chapter">Rukhsati</p>
+        <h3>A new journey begins</h3>
+        <p>As we leave hand in hand, we carry the love, prayers and blessings of our families with us.</p>
+      </section> : <section className="photos">
+        <h3>A moment to remember</h3>
+        <p>Stay a little longer for family photographs. We’d love to have you in the pictures we’ll look back on for years to come.</p>
+      </section>}
       {wedding.events.length > 1 && event.id === 'barat' && <div className="daybreak" aria-hidden="true">
         <div className="gold-rule"/>
         <svg viewBox="0 0 60 128" fill="none" stroke="currentColor">

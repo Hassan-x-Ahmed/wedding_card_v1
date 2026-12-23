@@ -1,22 +1,41 @@
-import { useRef } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { celebrations, wedding, couple, eventTime, longDate, single } from '../data/wedding'
 import { Engraving, Divider } from './Engraving'
 import { Seal } from './Ornaments'
+
+import { invitationCountdown } from '../data/timing'
+import '../keepsake.css'
 
 const entries = celebrations()
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { ...options, timeZone: wedding.timeZone }).format(new Date(date))
 
 function InvitationDates() {
+  const [next,setNext] = useState('')
+  useEffect(() => {
+    if (single) return
+    const update = () => {
+      const state = invitationCountdown(Date.now())
+      setNext(state?.kind === 'date' ? 'nikah' : state?.event.id ?? '')
+    }
+    update()
+    const timer = setInterval(update,60000)
+    document.addEventListener('visibilitychange',update)
+    return () => {
+      clearInterval(timer)
+      document.removeEventListener('visibilitychange',update)
+    }
+  }, [])
   if (!single) return <>
     <p className="dates">{format(entries[0].date, { month: 'long', year: 'numeric' })}</p>
     <nav className="date-strip" aria-label="Jump to a celebration">
-      {entries.map(e => <a key={e.id} href={'#' + e.id} aria-label={e.name + ', ' + longDate(e.date)}>
+      {entries.map(e => <a aria-current={e.id === next ? 'date' : undefined} key={e.id} href={'#' + e.id} aria-label={e.name + ', ' + longDate(e.date)}>
         <span>{e.name}</span>
         <time dateTime={e.date}>{format(e.date, { day: '2-digit' })}</time>
         <small>{format(e.date, { weekday: 'long' })}</small>
       </a>)}
     </nav>
+    <p className="date-hint">Select a date to explore the celebration.</p>
     <p className="city">{wedding.city}, Pakistan</p>
   </>
   const item = entries[0]
@@ -26,7 +45,7 @@ function InvitationDates() {
     {event ? <>
       <p className="hours">{eventTime(item.date)}{event.end && ' – ' + eventTime(event.end)}</p>
       <p className="hero-venue">{event.venue.name}, {wedding.city}</p>
-    </> : <p className="city">{wedding.city}, Pakistan</p>}
+    </> : <><p className="city">{wedding.city}, Pakistan</p><p className="pending">Time and venue to follow</p></>}
     <nav className="shortcuts" aria-label="Invitation details">
       <a href={'#' + item.id}>{event ? 'Schedule' : 'Ceremony'}</a>
       {event && <a href="#venue">Venue</a>}
@@ -82,8 +101,19 @@ const jasmineArch = 'M561 10 C548 51 461 44 448 104 Q372 71 322 154 Q247 140 211
 export function Note() {
   const viewer = useRef<HTMLDialogElement>(null)
   const base = import.meta.env.BASE_URL
-  const alt = 'Ammar and Areej in embroidered wedding attire beneath a golden jasmine arch'
+  const alt = couple + ' beneath a floral arch in ' + ({
+    nikah:'ivory and gold', barat:'black and crimson', valima:'navy and blush pink', all:'gold embroidery',
+  })[wedding.card]
   return <section className="note ivory" id="our-beginning" tabIndex={-1} aria-label="Our beginning">
+    <section className="parents" aria-label="Our families">
+      <p>With the blessings of our parents</p>
+      {wedding.names.map((name,i) => <div key={name}>
+        {i === 1 && <Divider/>}
+        <strong>{name}</strong>
+        {wedding.parents && <p>{i ? 'Daughter' : 'Son'} of {wedding.parents[i]}</p>}
+      </div>)}
+      {!wedding.parents && <p>Our families invite you to share in our joy and remember us in your prayers.</p>}
+    </section>
     <figure className="portrait">
       <img width="1122" height="1402" loading="lazy" decoding="async" alt={alt}
         srcSet={base + 'portrait-640.webp 640w, ' + base + 'portrait-1122.webp 1122w'}
@@ -107,15 +137,32 @@ export function Note() {
 }
 
 export function Closing({ replay }: { replay?: () => void }) {
-  return <footer className="stock">
+  return <>
+    <aside className="help ivory">
+      <h2>Need assistance?</h2>
+      {wedding.assistance ? <a className="action" href={wedding.assistance}>Contact our family on WhatsApp</a>
+        : <p>For any questions, please reply to the family member who sent you this invitation.</p>}
+    </aside>
+    <footer className="stock">
     <div className="pavilion"><img width="372" height="265" loading="lazy" alt="" src={import.meta.env.BASE_URL + 'pavilion.webp'}/></div>
-    <h2>With love,</h2>
     <p>{wedding.copy.farewell}</p>
+    <h2>With love,</h2>
     <Signature/>
     <a className="save-card" download={'Ammar-Areej-' + wedding.card + '.jpg'}
       href={import.meta.env.BASE_URL + 'invitation-' + wedding.card + '.jpg'}>Download invitation</a>
     {wedding.rsvp && <a className="action" href={wedding.rsvp.url}>RSVP · {wedding.rsvp.instructions}</a>}
-    <Seal lazy/>
+    <div className="keepsake">
+      <svg viewBox="0 0 160 80" aria-hidden="true" fill="none" stroke="currentColor">
+        <g className="trellis">
+          <path d="M23 65C-9 37 23 12 47 6M18 59Q3 55 5 43Q17 44 18 59M16 43Q33 38 30 24Q17 28 16 43M26 18Q11 23 12 8Q23 6 26 18"/>
+          <path d="M137 65C169 37 137 12 113 6M142 59Q157 55 155 43Q143 44 142 59M144 43Q127 38 130 24Q143 28 144 43M134 18Q149 23 148 8Q137 6 134 18"/>
+        </g>
+        {wedding.card === 'nikah' && <path fill="currentColor" d="M79 -18A9 9 0 1 0 89 -8Q76 -6 79 -18Z"/>}
+        {wedding.card === 'valima' && <g className="rosette" fill="#d89c98">{[0,60,120,180,240,300].map(a=><ellipse key={a} transform={'rotate('+a+' 122 63)'} cx="122" cy="58" rx="5" ry="8"/>)}</g>}
+        {wedding.card === 'barat' && <g className="arches"><path d="M38 73V27Q36 9 60 5V24M122 73V27Q124 9 100 5V24"/></g>}
+      </svg>
+      <Seal lazy/>
+    </div>
     {replay && <button className="replay" aria-label="Replay opening" title="Replay opening" onClick={replay}>↻</button>}
-  </footer>
+  </footer></>
 }

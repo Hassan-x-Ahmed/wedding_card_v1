@@ -1,0 +1,53 @@
+.date-hint,.pending { font:italic 500 clamp(15px,4vw,19px)/1.2 var(--display); color:var(--bronze); margin-top:6px; }
+.date-strip [aria-current] time { text-decoration:underline var(--gold) 1px; text-underline-offset:3px; }
+.parents { max-width:440px; width:100%; margin:15px auto 18px; padding:32px 19px; outline:1px solid #af894477; outline-offset:-6px; border:1px solid #af8944; border-radius:42px 4px; color:var(--ink); background:#fffbf2ad; }
+.parents p,.arrival,.help p,.photos p,.farewell p:last-child,.dua p:last-child { margin:12px auto; max-width:41ch; text-wrap:balance; line-height:1.65; }
+.parents p:first-child,.arrival { font:italic 500 21px/1.3 var(--display); margin:0 auto 18px; }
+.parents strong { display:block; font:500 clamp(38px,9vw,54px)/1 var(--display); color:#6a2331; }
+.parents .divider { margin:4px auto; }
+.parents p:last-child { font-size:15px; }
+.chapter { margin:12px auto; font:400 11px/1.6 Inter,sans-serif; letter-spacing:.17em; text-transform:uppercase; color:var(--text); }
+#barat>.chapter { max-width:58%; }
+#barat .arrival { margin:18px auto 0; max-width:29ch; }
+.dua { position:relative; isolation:isolate; padding:24px 7% 40px; margin:32px auto 0; max-width:700px; background:#12392e; color:var(--champagne); border-radius:100px 100px 6px 6px; outline:1px solid #d5b16999; outline-offset:-8px; }
+.dua::before { content:''; position:absolute; inset:0; border-radius:inherit; z-index:-1; background:url('/lattice.svg') center/54px; opacity:.14; }
+.dua p[lang] { margin:18px auto; font:400 clamp(26px,6vw,36px)/1.85 Amiri,serif; text-wrap:balance; }
+.dua p:last-child { color:var(--ivory); font:italic 500 21px/1.35 var(--display); }
+.vignette { position:relative; overflow:hidden; width:100%; margin:12px auto; max-width:650px; }
+.vignette img { width:100%; height:auto; mask-image:linear-gradient(transparent,black 14% 84%,transparent),linear-gradient(90deg,transparent,black 7% 93%,transparent); mask-composite:intersect; }
+.luncheon { mix-blend-mode:multiply; }
+.luncheon::after { content:''; position:absolute; inset:0; opacity:0; background:linear-gradient(115deg,transparent 40%,#fff6c4ad 50%,transparent 60%); }
+.farewell { padding:10px 0 32px; }
+.farewell h3,.photos h3,.help h2 { font-size:clamp(30px,6vw,40px); font-style:italic; }
+.farewell i { position:absolute; width:10px; height:7px; border-radius:60% 30%; background:#cb2643; opacity:0; top:5%; left:22%; }
+.farewell i+i { left:78%; animation-delay:.5s; }
+.farewell i+i+i { left:45%; animation-delay:1s; }
+.photos { padding:12px 0 28px; }
+.help { padding:45px 8%; }
+.help a { text-decoration:underline; }
+.keepsake { width:160px; position:relative; margin:32px auto 18px; }
+.keepsake svg { position:absolute; width:100%; inset:0; overflow:visible; }
+.keepsake .rosette { transform-origin:122px 63px; }
+[data-card]:not([data-card=all]) .portrait .silk { clip-path:polygon(20% 69%,40% 70%,40% 92%,20% 92%); }
+@media(min-width:810px) {
+  #valima .luncheon { grid-column:1/-1; grid-row:2; max-width:495px; margin-top:30px; }
+  #valima .facing { align-items:center; }
+}
+@media(min-width:810px) and (max-width:979px) {
+  [data-card=all] #valima .luncheon { grid-row:3; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .parents.revealed div:first-of-type,.dua.revealed [lang] { animation:lift .75s both; }
+  .parents.revealed .divider,.dua.revealed .divider { animation:carve .7s both; }
+  .parents.revealed div:last-of-type,.dua.revealed p:last-child { animation:quiet .8s .43s both; }
+  .vignette.revealed img { animation:appear 1.3s both; }
+  .luncheon.revealed::after { animation:sunbeam 1.6s .52s; }
+  .farewell.revealed i { animation-name:petal; animation-duration:2.2s; }
+  .farewell.revealed h3,.farewell.revealed p { animation:quiet .8s .55s both; }
+  .keepsake.revealed .trellis { animation:carve 1.3s both; }
+  .keepsake.revealed .rosette { animation:bloom .85s both; }
+  .keepsake.revealed .arches { animation:carve .75s reverse; }
+}
+@keyframes bloom { from { transform:rotate(-30deg) scale(0); } }
+@keyframes petal { from { transform:translateY(-15px); } 30%,65% { opacity:.9; } to { transform:translate(38px,170px) rotate(220deg); opacity:0; } }
+@keyframes sunbeam { from { transform:translateX(-65%); } 50% { opacity:.8; } to { transform:translateX(70%); } }

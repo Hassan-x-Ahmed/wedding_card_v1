@@ -18,9 +18,9 @@ export function revealHero(t: gsap.core.Timeline) {
   if (wedding.card === 'all') {
     t.from(inside('.dates'), { opacity:0, duration:.4 }, duration - 1.18)
       .from(inside('.date-strip a'), { opacity:0, y:9, stagger:.14, duration:.48 }, duration - 1)
-      .from(inside('.city'), { opacity:0, duration:.36 }, duration - .46)
+      .from(inside('.city,.date-hint'), { opacity:0, duration:.36 }, duration - .46)
   } else {
-    t.from(inside('.dates,.hours,.hero-venue,.city,.shortcuts'), {
+    t.from(inside('.dates,.hours,.hero-venue,.city,.pending,.shortcuts'), {
       y:6, opacity:0, stagger:.1, duration:.52,
     }, duration - .99)
   }

@@ -21,15 +21,17 @@ export type Wedding = {
     prelude: string; invitation: string; lead: string; body: string
     countdown: string; farewell: string
   }
+  parents?: [string, string]
+  assistance?: string
   rsvp?: { url: string; instructions: string }
 }
 
 const copy: Record<Card, Wedding['copy']> = {
   nikah: {
     prelude: 'With the blessings of Allah Almighty and their families',
-    invitation: 'Request the honour of your presence at their Nikah ceremony.',
+    invitation: 'Invite you to save the date for their Nikah.',
     lead: 'With faith, we begin.',
-    body: 'As we make our vows, we would be honoured to have you beside us and to be remembered in your duas.',
+    body: 'As we enter the sacred bond of Nikah, we pray for a lifetime of love, mercy and understanding. Your presence and your duas would mean the world to us.',
     countdown: 'Until our Nikah',
     farewell: 'Thank you for keeping us in your prayers as we begin our married life.',
   },
@@ -43,9 +45,9 @@ const copy: Record<Card, Wedding['copy']> = {
   },
   valima: {
     prelude: 'With love and gratitude',
-    invitation: 'Invite you to join them for their Valima reception.',
-    lead: 'Our first days together.',
-    body: 'We would love to gather our families and friends around the table for a celebratory lunch as we begin married life.',
+    invitation: 'Invite you to celebrate their marriage over a Valima lunch.',
+    lead: 'An afternoon at our table',
+    body: 'We’d love to spend our first days of married life with the people who’ve made our lives so special. Come share a meal and a laugh with us.',
     countdown: 'Until we celebrate together',
     farewell: 'We look forward to an afternoon of good company, family photographs and laughter with you.',
   },
@@ -53,7 +55,7 @@ const copy: Record<Card, Wedding['copy']> = {
     prelude: 'Together with their families',
     invitation: 'Request the pleasure of your company as they celebrate their wedding.',
     lead: 'From this moment, together.',
-    body: 'With grateful hearts and the blessings of our families, we invite you to share in the beginning of our forever.',
+    body: 'From our first prayers as husband and wife to an afternoon around the table, we’d love to have you with us for all three celebrations.',
     countdown: 'Our next celebration',
     farewell: 'From the prayers at our Nikah to lunch at our Valima, we’re grateful to share these days with you.',
   },

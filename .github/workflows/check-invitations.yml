@@ -17,17 +17,31 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Verify offline QR generator dependency
-        run: |
-          npm install --ignore-scripts --no-save --prefix "$RUNNER_TEMP/qr" qrcode-generator@2.0.4
-          npm install --package-lock-only --ignore-scripts --save-dev --save-exact qrcode-generator@2.0.4
-          node -e "console.log('QRLOCK',JSON.stringify(require('./package-lock.json').packages['node_modules/qrcode-generator']))"
       - run: npm test
       - run: npm run build
         env:
           VITE_SITE_URL: https://example.invalid/
       - run: npm run lint
       - run: npm run test:browser
+        env:
+          CARD_PROOFS: 'true'
+      - name: Check printed details
+        run: |
+          cd node_modules/.tmp
+          for f in parents dua farewell luncheon help; do
+            base64 -w 4000 "$f.jpg" | sed "s/^/Proof $f /"
+          done
+      - name: Prepare a separate temporary Netlify Drop build
+        run: |
+          node scripts/cards.mjs build
+          node scripts/phone.mjs --offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phone-test
+          retention-days: 7
+          path: |
+            dist/
+            phone-links.html
       - name: Check Vite development assets
         run: |
           node scripts/cards.mjs dev nikah &
