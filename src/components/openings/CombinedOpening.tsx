@@ -3,7 +3,7 @@ import './album.css'
 
 const month = new Intl.DateTimeFormat('en-GB', {
   timeZone:wedding.timeZone, month:'long', year:'numeric',
-}).format(new Date(wedding.nikah!.date))
+}).format(new Date(wedding.events[0].schedule[0].start))
 
 function Ribbon() {
   return <svg className="ribbon" viewBox="0 0 800 206" aria-hidden="true">
