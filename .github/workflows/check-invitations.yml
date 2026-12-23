@@ -17,6 +17,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Verify offline QR generator dependency
+        run: |
+          npm install --ignore-scripts --no-save --prefix "$RUNNER_TEMP/qr" qrcode-generator@2.0.4
+          npm install --package-lock-only --ignore-scripts --save-dev --save-exact qrcode-generator@2.0.4
+          node -e "console.log('QRLOCK',JSON.stringify(require('./package-lock.json').packages['node_modules/qrcode-generator']))"
       - run: npm test
       - run: npm run build
         env:
