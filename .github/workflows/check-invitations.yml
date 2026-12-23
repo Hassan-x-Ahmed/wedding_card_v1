@@ -1,7 +1,7 @@
 name: Check wedding invitations
 on:
   push:
-    branches: [test]
+    branches: [test, scroll-animation]
 permissions:
   contents: read
 jobs:
@@ -23,6 +23,8 @@ jobs:
           VITE_SITE_URL: https://example.org/
       - run: npm run lint
       - run: npm run test:browser
+      - name: Inspect phone scenes
+        run: base64 -w 4000 node_modules/.tmp/scroll.jpg | sed 's/^/ScrollProof /'
       - name: Prepare a separate temporary Netlify Drop build
         run: |
           node scripts/cards.mjs build
@@ -30,7 +32,7 @@ jobs:
           node scripts/phone.mjs --verify
       - uses: actions/upload-artifact@v4
         with:
-          name: phone-test
+          name: scroll-phone-test
           retention-days: 7
           path: |
             dist/

@@ -1,6 +1,8 @@
 import { useRef, useState, useEffect } from 'react'
 import { celebrations, wedding, couple, eventTime, longDate, single } from '../data/wedding'
-import { Engraving, Divider } from './Engraving'
+import { SceneTrack } from './SceneTrack'
+import { scrollMode } from '../scrollMode'
+import { Bouquet, Engraving, Divider } from './Engraving'
 import { Seal } from './Ornaments'
 
 import { invitationCountdown } from '../data/timing'
@@ -74,6 +76,12 @@ export function InvitationHero() {
 export function Blessing() {
   return <section className="blessing ivory" id="blessing" tabIndex={-1} aria-label="Blessing">
     <div className="gold-rule" aria-hidden="true"/>
+    {scrollMode && <svg className="prayer-arch" viewBox="0 0 340 116" fill="none" stroke="currentColor" aria-hidden="true">
+      {[1,-1].map(side => <g key={side} transform={'translate(170 0) scale('+side+' 1)'}>
+        <path pathLength="1" d="M0 7C21 40 93 20 99 56Q160 54 160 114M0 15C25 42 88 29 94 62Q153 60 153 114"/>
+        <path d="M0 24L6 35L0 46" fill="currentColor"/>
+      </g>)}
+    </svg>}
     <p lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</p>
     <blockquote>“And among His signs is that He created for you spouses that you may find tranquility in them; and He placed between you affection and mercy.”</blockquote>
     <cite>Surah Ar-Rum 30:21</cite>
@@ -112,6 +120,7 @@ export function Note() {
       </div>)}
       {!wedding.parents && <p>Our families invite you to share in our joy and remember us in your prayers.</p>}
     </section>
+    <SceneTrack name="portrait">
     <figure className="portrait">
       <img width="1122" height="1402" loading="lazy" decoding="async" alt={alt}
         srcSet={base + 'portrait-640.webp 640w, ' + base + 'portrait-1122.webp 1122w'}
@@ -121,9 +130,13 @@ export function Note() {
         <path pathLength="1" d={jasmineArch} transform="translate(1122 0) scale(-1 1)"/>
       </svg>
       <i className="silk" aria-hidden="true"/>
+      {scrollMode && <span className="garden" aria-hidden="true">
+        <Bouquet/><Bouquet className="mirror"/>
+      </span>}
       {typeof window !== 'undefined' && <button className="expand-art" aria-label="Enlarge portrait"
         onClick={() => viewer.current?.showModal()}>⤢</button>}
     </figure>
+    </SceneTrack>
     <dialog ref={viewer} aria-label="Wedding portrait" onClick={e => {
       if (e.target === e.currentTarget) viewer.current?.close()
     }}>

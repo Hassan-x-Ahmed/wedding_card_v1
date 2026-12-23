@@ -1,5 +1,7 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { scrollMode } from './scrollMode'
+import { mountProcession } from './procession'
 
 // The printed layout is complete without JS. Only decorative effects track scroll.
 export function mountMotion() {
@@ -8,6 +10,7 @@ export function mountMotion() {
   const media = gsap.matchMedia()
   const seen = new WeakSet<Element>()
   media.add('(prefers-reduced-motion: no-preference)', () => {
+    if (scrollMode) return mountProcession(main)
     let active = true
     const targets = main.querySelectorAll<HTMLElement>(
       '.parents,.dua,.vignette,.keepsake,.blessing,.portrait,.letter,.countdown,article,.nikah-art,.event-art,li,.venue,.atlas,footer,footer .seal'

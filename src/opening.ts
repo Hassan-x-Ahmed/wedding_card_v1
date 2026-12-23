@@ -8,7 +8,8 @@ export const openingConfig = {
 } satisfies Record<Card, { duration: number; release: number }>
 
 export const motionQuery = '(prefers-reduced-motion: reduce)'
-const storageKey = () => 'invitation-opened:' + window.location.pathname
+const storageKey = () => 'invitation-opened:' + window.location.pathname +
+  (new URLSearchParams(window.location.search).get('motion') === 'classic' ? ':classic' : '')
 
 export function skipCover() {
   if (typeof window === 'undefined' || window.location.hash || window.scrollY > 0 || window.matchMedia?.(motionQuery).matches) return true

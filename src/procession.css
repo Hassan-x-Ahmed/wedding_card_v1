@@ -1,0 +1,66 @@
+/* The veil sits below the original tap surface. A tap bypasses it immediately. */
+.arrival-veil,.prayer-arch,.garden { display:none; }
+.portrait-track { width:min(100%,410px); }
+@media (prefers-reduced-motion:no-preference) {
+  .arrival-veil {
+    display:block; pointer-events:none; position:absolute; inset:0; z-index:4;
+    background:radial-gradient(ellipse at 50% 48%,#791d2b 0%,transparent 61%),
+      var(--grain) center/cover,#310309;
+    background-blend-mode:normal,soft-light,normal;
+    animation:lift-veil .48s 1s ease-in-out both;
+  }
+  .arrival-veil::before {
+    content:''; position:absolute; inset:0; background:url('/lattice.svg') center/19%;
+    opacity:.1; mask-image:radial-gradient(ellipse,#000,transparent 74%);
+  }
+  .arrival-crest {
+    position:absolute; left:50%; top:48%; translate:-50% -50%;
+    width:56%; aspect-ratio:1; display:grid; place-items:center; --clasp:36cqw;
+    animation:seat-crest 1.45s ease-in-out both;
+  }
+  .arrival-crest svg { position:absolute; inset:0; stroke-width:.75; }
+  .arrival-crest g path { stroke-dasharray:1; animation:etch .85s ease-out both; }
+  .arrival-crest .seal { animation:stamp .55s .25s both; }
+  .arrival-crest .shine { animation:glint .52s .68s both; }
+  .procession .hero { overflow:clip; }
+  .procession .blessing { padding-top:clamp(74px,21vw,126px); }
+  .procession .blessing .gold-rule { display:none; }
+  .prayer-arch {
+    display:block; width:min(94%,540px); position:absolute; top:8px; left:50%; translate:-50%;
+    color:#ae7d35; pointer-events:none; stroke-width:1.15; mask-image:linear-gradient(black 50%,transparent);
+  }
+  .prayer-arch path[pathLength],.portrait-track .portrait>svg path { stroke-dasharray:1; }
+  .procession .parents { box-shadow:0 9px 0 -4px #fbf2df,0 10px 0 -4px #bd914b,0 20px 32px -16px #6a322844; }
+  .portrait-track .portrait { margin:auto; }
+  .portrait-track .portrait>svg { color:#b27f30; }
+  .portrait-track .garden { display:block; position:absolute; inset:0; pointer-events:none; }
+  .portrait-track .garden svg {
+    inset:auto auto 1% -5%; width:30%; opacity:1; color:#8b263b;
+    filter:drop-shadow(0 1px 1px #fff3c2); transform-origin:50% 100%;
+  }
+  .portrait-track .garden .mirror { left:auto; right:-5%; }
+  .procession .portrait-track .portrait .silk { clip-path:polygon(15% 55%,80% 52%,93% 94%,12% 94%); }
+  .procession .farewell i { background:linear-gradient(120deg,#ffb396,#b5183d 70%); }
+  .procession .farewell { margin-block:0; }
+  .procession .farewell h3 { color:#ffdf9a; }
+  .procession .schedule li span { border-radius:50%; }
+  .procession .thread::after { background:linear-gradient(#b98142,#ffe490); }
+  .procession .countdown { border-top:double 4px #b68d52; }
+  .procession .countdown::after {
+    content:''; position:absolute; inset:9px 9px 0; pointer-events:none;
+    border:1px solid #e3bc7259; border-bottom:none; border-radius:42px 42px 0 0;
+  }
+  /* Only the two illustration scenes pause. Short screens retain natural flow. */
+  @media (min-height:650px) {
+    .procession .portrait-track { width:min(100%,410px,49svh); }
+    .procession .portrait-track::after,.procession .farewell-track::after {
+      display:block; content:''; height:min(42svh,390px);
+    }
+    .procession .portrait-track .portrait { position:sticky; top:18svh; }
+    .procession .farewell-track::after { height:min(24svh,210px); }
+    .procession .farewell-track .farewell { position:sticky; top:7svh; }
+  }
+}
+@keyframes lift-veil { 0% { opacity:1; } 100% { opacity:0; visibility:hidden; } }
+@keyframes stamp { from { opacity:0; scale:.76; } }
+@keyframes seat-crest { 0%,66% { scale:1.15; } 100% { scale:1; } }

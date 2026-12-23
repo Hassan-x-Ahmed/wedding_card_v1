@@ -133,12 +133,18 @@ try {
         return box.top >= -1 && box.bottom <= innerHeight+1 && box.left >= -1 && box.right <= innerWidth+1
       })), 'Opening cut off at ' + width + ' on ' + card)
     }
+    if (card === 'barat') {
+      assert.equal(await guest.locator('.arrival-veil').count(),1)
+      await guest.locator('.arrival-veil').waitFor({state:'hidden'})
+    }
     await guest.locator('.open-button').press('Enter')
     await guest.locator('.cover.cleared').waitFor()
     await guest.locator('.cover').waitFor({state:'detached'})
     assert.equal(await guest.locator('main[inert]').count(), 0)
     assert.equal(await guest.evaluate(() => document.documentElement.style.overflow), '')
     assert.equal(await guest.evaluate(() => document.activeElement.id), 'couple')
+    if (card === 'barat') await verifyScroll(guest, url)
+    else assert.equal(await guest.locator('.procession,.arrival-veil,.portrait-track').count(),0)
     await guest.reload()
     await guest.locator('.replay').waitFor({state:'attached'})
     assert.equal(await guest.locator('.cover').count(), 0)
@@ -183,4 +189,57 @@ try {
 } finally {
   await browser.close()
   await server.close()
+}
+
+async function verifyScroll(page, url) {
+  await page.evaluate(() => document.fonts.ready)
+  const frames = []
+  async function seek(selector, fraction, screenshot=false) {
+    await page.locator(selector).evaluate(async (el, f) => {
+      const box = el.getBoundingClientRect()
+      scrollTo(0, box.top + scrollY + box.height * f - innerHeight / 2)
+      for (let i=0;i<5;i++) await new Promise(r => requestAnimationFrame(r))
+      await Promise.all([...el.querySelectorAll('img')].map(img=>img.decode()))
+    },fraction)
+    if (screenshot) frames.push(await page.screenshot())
+  }
+  await page.locator('main.procession').waitFor()
+  const pose = () => page.locator('.portrait img').evaluate(el => new DOMMatrix(getComputedStyle(el).transform).a)
+  await seek('.blessing',.64,true)
+  await seek('.portrait-track',.18)
+  const first = await pose()
+  await seek('.portrait-track',.5,true)
+  await seek('.portrait-track',.72)
+  const later = await pose()
+  assert.ok(later > first + .025,'Portrait should move forward during the swipe')
+  await seek('.portrait-track',.18)
+  assert.ok(Math.abs(await pose()-first)<.006,'Portrait should reverse to the same pose')
+  await seek('.schedule',.05,true)
+  const threads = await page.locator('li .thread').evaluateAll(nodes => nodes.map(el=>Number(el.style.getPropertyValue('--progress'))))
+  assert.ok(threads[0]>.95 && threads.at(-1)<.98, 'Schedule follows the viewport')
+  await seek('.farewell-track',.52,true)
+  await page.locator('.hero a[href="#venue"]').click()
+  await page.waitForFunction(()=>document.activeElement.id==='venue')
+  await page.locator('.atlas .calendar-link').waitFor()
+  await page.locator('.hero a[href="#barat"]').click()
+  await page.waitForFunction(()=>document.activeElement.id==='barat')
+  await page.evaluate(()=>history.replaceState(null,'',location.pathname))
+  await page.emulateMedia({reducedMotion:'reduce'})
+  await page.locator('main.procession').waitFor({state:'detached'})
+  assert.equal(await page.locator('.portrait').evaluate(el=>getComputedStyle(el).position),'relative')
+  assert.equal(await page.locator('.portrait img').evaluate(el=>el.style.transform),'')
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.locator('main.procession').waitFor()
+  await page.goto(url + '?motion=classic')
+  await page.locator('.open-button').waitFor()
+  assert.equal(await page.locator('.arrival-veil,.procession,.portrait-track').count(),0)
+  await page.locator('.skip').click()
+  await page.locator('.cover').waitFor({state:'detached'})
+  await page.goto(url)
+  await page.locator('main.procession').waitFor()
+  assert.equal(await page.locator('.cover').count(),0)
+  const proof = await sharp({create:{width:390*4,height:844,channels:3,background:'#231111'}})
+    .composite(frames.map((input,i)=>({input,left:i*390,top:0}))).png().toBuffer()
+  await sharp(proof).resize(1000).jpeg({quality:76}).toFile('node_modules/.tmp/scroll.jpg')
+  console.log('Verified scroll reversal, timeline, shortcuts, motion preference and original Barat')
 }

@@ -11,9 +11,15 @@ Four invitations each open differently and feature individual faceless portraits
 
 Use Node 24. Run `npm ci` once, then use the Vite URL printed by a development command. Opening the source HTML directly skips the TypeScript build.
 
+## Barat scrolling prototype
+
+On the scroll-animation branch, the first two QR codes open two versions of the same Barat invitation. The default page has the monogram and scroll-controlled scenes. Append `?motion=classic` to compare the original. Each version remembers its own opening in the current tab. Use Replay at the bottom to start again. Reduced motion skips both the opening and scroll effects.
+
+Check a slow swipe and a fast swipe, reverse through the portrait, tap the schedule and venue shortcuts, and try the map gestures. The other three invitations retain their usual behaviour.
+
 ## Phone testing
 
-Connect the computer and phones to the same trusted Wi-Fi network. Run `npm ci`, then `npm run phone`. Open `.phone-links.local.html` in a browser on the computer and scan a QR code. The terminal also prints the four links. Keep it running until finished and stop with Ctrl+C. Only the built site is served. If a VPN or virtual adapter is selected, set `PHONE_IP` to your computer's private Wi-Fi IPv4 address before running the command. The QR sheet stays outside the site.
+Connect the computer and phones to the same trusted Wi-Fi network. Run `npm ci`, then `npm run phone`. Open `.phone-links.local.html` in a browser on the computer and scan a QR code. The terminal also prints both Barat versions and the other three links. Keep it running until finished and stop with Ctrl+C. Only the built site is served. If a VPN or virtual adapter is selected, set `PHONE_IP` to your computer's private Wi-Fi IPv4 address before running the command. The QR sheet stays outside the site.
 
 For testing away from home, download the **phone-test** artifact on a successful GitHub Actions run. Extract it, upload only `dist` to Netlify Drop, then open `phone-links.html` locally and enter the HTTPS site address. The artifact and all test paths are visible to users who can download the artifact. Each review build uses fresh test paths. Use the seeded Netlify build for distribution and to embed the correct public QR code in each saved invitation.
 

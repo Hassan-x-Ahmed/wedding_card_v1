@@ -12,8 +12,9 @@ for (const folder of await readdir('dist/invite')) {
   if (!key || pages[key]) throw Error('Unexpected invitation')
   pages[key] = '/invite/' + folder + '/'
 }
-const labels = {nikah:'Nikah',barat:'Barat',valima:'Valima',all:'All celebrations'}
+const labels = {barat:'Barat · Scroll',classic:'Barat · Original',nikah:'Nikah',valima:'Valima',all:'All celebrations'}
 if (Object.keys(pages).length !== 4) throw Error('Expected four invitations')
+pages.classic = pages.barat + '?motion=classic'
 const style = '<meta name="viewport" content="width=device-width,initial-scale=1"><meta charset="utf-8"><title>Test invitations</title><style>body{background:#fff6e8;color:#342016;text-align:center;font:18px Georgia;margin:5vw}main{display:flex;justify-content:center;flex-wrap:wrap;gap:20px}a{display:grid;color:#592938;justify-items:center;gap:14px;padding:18px;border:1px solid #bb9859;background:white}input,button{font:inherit;padding:10px;margin-bottom:22px}svg{max-width:100%;height:auto}</style><h1>Ammar &amp; Areej</h1>'
 if (process.argv.includes('--offline')) {
   // Keep this file on the reviewer's computer. Only upload dist.
@@ -39,7 +40,7 @@ if (process.argv.includes('--offline')) {
       await page.fill('input','https://example.invalid/')
       await page.click('button')
       const links = await page.locator('a').evaluateAll(nodes => nodes.map(node => node.href))
-      if (await page.locator('a svg').count() !== 4 || links.length !== 4 || !Object.values(pages).every(path => links.includes('https://example.invalid'+path))) throw Error('Offline sheet mismatch')
+      if (await page.locator('a svg').count() !== 5 || links.length !== 5 || !Object.values(pages).every(path => links.includes('https://example.invalid'+path))) throw Error('Offline sheet mismatch')
     } finally { await browser.close() }
   }
   if (!chosen && !process.argv.includes('--verify')) throw Error('Connect the PC to your private Wi-Fi network and try again.')
@@ -55,7 +56,7 @@ if (process.argv.includes('--offline')) {
     links.push('<a href="'+url+'">'+qr.createSvgTag(5,20)+label+'</a>')
     if (process.argv.includes('--verify')) {
       const result = await fetch(url)
-      if (!result.ok || !(await result.text()).includes('data-card="'+key+'"')) throw Error('Incorrect phone link for ' + key)
+      if (!result.ok || !(await result.text()).includes('data-card="'+(key === 'classic' ? 'barat' : key)+'"')) throw Error('Incorrect phone link for ' + key)
       console.log('Verified phone link for ' + key)
     } else console.log(label,url)
   }

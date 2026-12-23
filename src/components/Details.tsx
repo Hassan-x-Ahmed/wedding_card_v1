@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { directions, eventTime, longDate, single, wedding, type Celebration } from '../data/wedding'
 import { invitationCountdown, calendar } from '../data/timing'
+import { SceneTrack } from './SceneTrack'
 import { mapHash } from '../data/venues'
 import { Bouquet, Divider } from './Engraving'
 import { Chandelier, Icon } from './Ornaments'
@@ -159,13 +160,15 @@ export function Celebrations() {
         <Venue event={event}/>
       </div>
       <Divider/>
-      {event.id === 'barat' ? <section className="farewell vignette">
+      {event.id === 'barat' ? <SceneTrack name="farewell">
+        <section className="farewell vignette">
         <img width="1672" height="941" loading="lazy" alt="Ammar and Areej walking hand in hand beneath golden lights" src={import.meta.env.BASE_URL + 'rukhsati.webp'}/>
         <i/><i/><i/>
         <p className="chapter">Rukhsati</p>
         <h3>A new journey begins</h3>
         <p>As we leave hand in hand, we carry the love, prayers and blessings of our families with us.</p>
-      </section> : <section className="photos">
+        </section>
+      </SceneTrack> : <section className="photos">
         <h3>A moment to remember</h3>
         <p>Stay a little longer for family photographs. We’d love to have you in the pictures we’ll look back on for years to come.</p>
       </section>}
