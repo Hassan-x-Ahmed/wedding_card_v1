@@ -250,7 +250,9 @@ footer .seal { --clasp:78px; margin:10px auto; }
 .nikah-arch { width:clamp(150px,36vw,240px); color:#957038; margin:0 auto 18px; stroke-width:1.35; }
 #nikah .mood { text-wrap:balance; }
 #nikah .event-date { font:500 clamp(24px,5.6vw,32px)/1.2 var(--display); text-wrap:balance; }
-.nikah-note { max-width:32ch; margin:20px auto 0; text-wrap:balance; line-height:1.7; }
+#nikah .schedule { padding:0; margin:16px auto; }
+#nikah .venue { padding:0; border:0; margin:24px auto; }
+#nikah address { max-width:40ch; line-height:1.6; margin:12px auto; text-wrap:balance; }
 .hero .shortcuts { flex-wrap:wrap; }
 [data-card="all"] .hero .shortcuts>* { padding-inline:clamp(6px,2.2vw,13px); }
 [data-card="all"] .hero .shortcuts>*+*::before { left:clamp(-13px,-2.2vw,-6px); }
@@ -311,7 +313,7 @@ body:has(dialog[open]) { overflow:hidden; }
 .countdown span { font-size:clamp(44px,12vw,64px); font-variant-numeric:lining-nums tabular-nums; }
 .nikah-art { width:min(85vw,360px); margin:26px auto; mix-blend-mode:multiply; }
 #nikah .nikah-arch { width:clamp(114px,27vw,150px); margin-bottom:8px; }
-.nikah-note { margin:15px auto 0; }
+
 #events .sunset { margin:0; height:160px; background:linear-gradient(#e1e7d9,#f6e3bf 22%,#ce9259 47%,#723638 72%,#220f15); }
 .sunset svg { color:#fff0be; }
 .art-arch { position:absolute; z-index:-1; inset:-3% -5% 12%; border:1px solid currentColor; border-radius:50% 50% 8% 8% / 38% 38% 5% 5%; color:var(--line); opacity:.35; outline:1px dotted; outline-offset:6px; }

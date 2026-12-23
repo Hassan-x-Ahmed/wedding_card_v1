@@ -6,7 +6,7 @@ import { countdown, calendar, invitationCountdown } from '../src/data/timing.ts'
 import { selectedVenue, mapHash, dates } from '../src/data/venues.ts'
 import { guardOpening } from '../src/opening.ts'
 
-const [barat, valima] = wedding.events
+const [nikah, barat, valima] = wedding.events
 
 test('dates, weekdays and start times stay in Karachi', () => {
   assert.equal(longDate(barat.schedule[0].start), 'Thursday, 14 January 2027')
@@ -22,6 +22,8 @@ test('guests overseas see the same countdown', () => {
 })
 
 for (const [boundary, expected] of [
+  ['2027-01-09T20:00', ['nikah', 'nikah active', 'nikah active']],
+  ['2027-01-09T22:00', ['nikah active', 'barat', 'barat']],
   ['2027-01-14T20:00', ['barat', 'barat active', 'barat active']],
   ['2027-01-14T22:00', ['barat active', 'valima', 'valima']],
   ['2027-01-16T14:00', ['valima', 'valima active', 'valima active']],
@@ -49,10 +51,10 @@ test('map hash, dated labels and venue identity stay in sync', () => {
   assert.equal(selectedVenue('#map-valima'), valima)
   for (const e of wedding.events) {
     assert.equal(selectedVenue(mapHash(e)), e)
-    assert.ok(e.venue.coordinates.every(Number.isFinite))
+    if (e.id !== 'nikah') assert.ok(e.venue.coordinates.every(Number.isFinite))
     assert.ok(e.venue.source)
     const url = new URL(directions(e))
-    assert.equal(url.searchParams.get('destination_place_id'), e.venue.placeId)
+    assert.equal(url.searchParams.get('destination_place_id'), e.venue.placeId ?? null)
     assert.equal(url.searchParams.has('origin'), false)
     assert.equal(url.searchParams.get('destination'), e.venue.destinationLabel ?? e.venue.pin)
   }
@@ -112,16 +114,16 @@ test('each link includes only its intended celebrations and preview text', () =>
   assert.throws(() => invitationFor('unknown'))
 })
 
-test('Nikah is date-only and rolls over after the entire Karachi day', () => {
-  const nikah = invitationFor('nikah')
-  assert.equal(longDate(nikah.nikah.date), 'Saturday, 9 January 2027')
-  assert.equal(nikah.events.length, 0)
+test('Nikah schedule, address and calendar match the family details', () => {
+  assert.equal(longDate(nikah.schedule[0].start), 'Saturday, 9 January 2027')
+  assert.deepEqual(nikah.schedule.map(s => [s.name, eventTime(s.start)]), [['Nikah','8:00 PM'], ['Dinner','9:00 PM']])
+  assert.equal(nikah.venue.coordinates, undefined)
+  assert.match(new URL(directions(nikah)).searchParams.get('destination'), /Football Ground, Al-Ashraf Co-operative Housing Society, opposite Nasra School, Main Super Highway, Sector 2-A, Gulzar-e-Hijri, Scheme 33, Karachi/)
+  const saved = calendar(invitationFor('nikah').events, 0)
+  assert.match(saved, /DTSTART:20270109T150000Z\r\nDTEND:20270109T170000Z/)
+  assert.match(saved, /Dinner at 9:00 PM/)
   const day = Date.parse('2027-01-08T19:00Z')
-  assert.deepEqual(invitationCountdown(day - 1), { kind: 'date', days: 1 })
-  assert.deepEqual(invitationCountdown(day), { kind: 'date', days: 0 })
-  assert.deepEqual(invitationCountdown(day + 86399999), { kind: 'date', days: 0 })
-  assert.equal(invitationCountdown(day + 86400000, nikah), null)
-  assert.equal(invitationCountdown(day + 86400000).event.id, 'barat')
+  assert.equal(invitationCountdown(Date.parse(nikah.end), invitationFor('nikah')), null)
   assert.equal(invitationCountdown(day, invitationFor('valima')).event.id, 'valima')
   assert.equal(invitationCountdown(Date.parse(barat.end), invitationFor('barat')), null)
 })
@@ -129,12 +131,11 @@ test('Nikah is date-only and rolls over after the entire Karachi day', () => {
 test('one calendar groups only confirmed times and preserves individual event IDs', () => {
   const both = calendar(wedding.events, 0)
   assert.equal((both.match(/BEGIN:VCALENDAR/g) ?? []).length, 1)
-  assert.equal((both.match(/BEGIN:VEVENT/g) ?? []).length, 2)
+  assert.equal((both.match(/BEGIN:VEVENT/g) ?? []).length, 3)
   for (const event of wedding.events) {
     assert.ok(both.includes(calendar(event, 0).match(/UID:.+/)[0]))
   }
-  assert.doesNotMatch(both, /Nikah|20270109/)
-  assert.equal(calendar(invitationFor('nikah').events, 0), null)
+  assert.match(both, /DTSTART:20270109T150000Z/)
   assert.equal(calendar([{ ...barat, confirmed:false }, valima], 0), calendar(valima, 0))
 })
 

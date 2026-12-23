@@ -26,13 +26,6 @@ export function Countdown() {
     }
   }, [])
   if (!value) return null
-  if (value.kind === 'date') return <section className="countdown stock" aria-label="Nikah countdown">
-    <div className="gold-rule" aria-hidden="true"/>
-    <h2>{value.days ? wedding.copy.countdown : 'Today is our Nikah'}</h2>
-    {!single && value.days > 0 && <h3>Nikah</h3>}
-    {value.days > 0 && <div><p><span>{value.days}</span>{value.days === 1 ? 'Day' : 'Days'}</p></div>}
-    <Divider/>
-  </section>
   const { event, remaining } = value
   return <section className="countdown stock" aria-label="Wedding countdown">
     <div className="gold-rule" aria-hidden="true"/>
@@ -90,9 +83,10 @@ function Venue({ event }: { event: Celebration }) {
   return <section className="venue" id={event.id + '-venue'} tabIndex={-1} aria-label={event.name + ' venue'}>
     <div className="gold-rule" aria-hidden="true"/>
     <h3>{event.venue.name}</h3>
+    {!event.venue.coordinates && <address>{event.venue.address}</address>}
     <div className="actions">
       <Directions event={event}/>
-      <div><a href={mapHash(event)} aria-label={'View ' + event.name + ' on map'}>View on map</a>
+      <div><a href={mapHash(event)}>{event.venue.coordinates ? 'View on map' : 'View address'}</a>
         <CalendarLink event={event}/>
       </div>
     </div>
@@ -100,8 +94,9 @@ function Venue({ event }: { event: Celebration }) {
 }
 
 export function Celebrations() {
+  const nikah = wedding.events.find(event => event.id === 'nikah')
   return <section id="events" tabIndex={-1} aria-label="Wedding events">
-    {wedding.nikah && <article id="nikah" className="ivory" tabIndex={-1}>
+    {nikah && <article id="nikah" className="ivory" tabIndex={-1}>
       <Bouquet className="top"/><Bouquet className="top mirror"/>
       <svg className="nikah-arch" viewBox="0 0 220 110" fill="none" stroke="currentColor" aria-hidden="true">
         <path pathLength="1" d="M10 100H210M44 100V78Q44 65 56 64Q69 65 69 78V100M151 100V78Q151 65 164 64Q176 65 176 78V100"/>
@@ -116,13 +111,14 @@ export function Celebrations() {
       {!single && <p className="chapter">Chapter I · The Promise</p>}
       <h2>Nikah</h2>
       <p className="mood">The sacred beginning of our marriage</p>
-      <div className="event-date"><time dateTime={wedding.nikah.date}>{longDate(wedding.nikah.date)}</time></div>
+      <EventDate event={nikah}/>
       {!single && <figure className="nikah-art">
         <img width="1122" height="1402" loading="lazy" decoding="async"
           src={import.meta.env.BASE_URL + 'nikah.webp'} alt="Ammar and Areej in ivory and gold under an arch of jasmine"/>
       </figure>}
       <Divider/>
-      <p className="nikah-note">{wedding.nikah.note}</p>
+      <EventSchedule event={nikah}/>
+      <Venue event={nikah}/>
       <section className="dua" aria-label="Wedding dua">
         <Divider/>
         <p dir="rtl" lang="ar">بَارَكَ اللَّهُ لَكَ، وَبَارَكَ عَلَيْكَ، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
@@ -137,7 +133,7 @@ export function Celebrations() {
         <path d="M24 80a16 16 0 0 1 32 0ZM9 82h62M22 87h36M30 92h20"/>
       </svg>
     </div>}
-    {wedding.events.map(event => <article key={event.id} id={event.id} tabIndex={-1}
+    {wedding.events.filter(event => event.id !== 'nikah').map(event => <article key={event.id} id={event.id} tabIndex={-1}
       className={event.id === 'barat' ? 'stock' : 'ivory'}>
       {event.id === 'barat' ? <><Chandelier/><Chandelier small/></> :
         <><Bouquet className="top"/><Bouquet className="top mirror"/></>}

@@ -1,4 +1,4 @@
-import { wedding, couple, directions, type Celebration } from './wedding.ts'
+import { wedding, couple, directions, eventTime, type Celebration } from './wedding.ts'
 
 function instant(value?: string) {
   return value && /(?:Z|[+-]\d\d:\d\d)$/.test(value) ? Date.parse(value) : NaN
@@ -57,19 +57,13 @@ function calendarEntry(data: Celebration, now: number) {
     'BEGIN:VEVENT', 'UID:' + utc(start) + '-aa@wedding-card.local',
     'DTSTAMP:' + utc(now), 'DTSTART:' + utc(start), 'DTEND:' + utc(end),
     'SUMMARY:' + escapeText(couple + ' | ' + data.name),
+    'DESCRIPTION:' + escapeText(data.schedule.map(item => item.name + ' at ' + eventTime(item.start)).join('\n') + ' (Karachi time)'),
     'LOCATION:' + escapeText(data.venue.name + ', ' + data.venue.address),
     'URL:' + directions(data),
     'END:VEVENT',
   ]
 }
 
-// Count calendar days in Karachi without implying a start time for the Nikah.
 export function invitationCountdown(now: number, data = wedding) {
-  if (data.nikah) {
-    const midnight = Date.parse(data.nikah.date + 'T00:00:00+05:00')
-    const days = Math.ceil((midnight - now) / 86400000)
-    if (days >= 0) return { kind: 'date' as const, days: Math.max(0, days) }
-  }
-  const next = countdown(now, data.events)
-  return next && { kind: 'timed' as const, ...next }
+  return countdown(now, data.events)
 }

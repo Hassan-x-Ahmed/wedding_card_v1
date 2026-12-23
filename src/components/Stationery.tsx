@@ -16,7 +16,7 @@ function InvitationDates() {
     if (single) return
     const update = () => {
       const state = invitationCountdown(Date.now())
-      setNext(state?.kind === 'date' ? 'nikah' : state?.event.id ?? '')
+      setNext(state?.event.id ?? '')
     }
     update()
     const timer = setInterval(update,60000)
@@ -42,13 +42,11 @@ function InvitationDates() {
   const event = wedding.events[0]
   return <>
     <time className="dates" dateTime={item.date}>{longDate(item.date)}</time>
-    {event ? <>
-      <p className="hours">{eventTime(item.date)}{event.end && ' – ' + eventTime(event.end)}</p>
-      <p className="hero-venue">{event.venue.name}, {wedding.city}</p>
-    </> : <><p className="city">{wedding.city}, Pakistan</p><p className="pending">Time and venue to follow</p></>}
+    <p className="hours">{eventTime(item.date)}{event.end && ' – ' + eventTime(event.end)}</p>
+    <p className="hero-venue">{event.venue.name}, {wedding.city}</p>
     <nav className="shortcuts" aria-label="Invitation details">
-      <a href={'#' + item.id}>{event ? 'Schedule' : 'Ceremony'}</a>
-      {event && <a href="#venue">Venue</a>}
+      <a href={'#' + item.id}>Schedule</a>
+      <a href="#venue">Venue</a>
     </nav>
   </>
 }

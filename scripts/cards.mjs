@@ -36,7 +36,7 @@ async function makeCard(card, route) {
   process.env.INVITE_PAGE_URL = root ? new URL(route, root).href : ''
   await build({ logLevel: 'warn', build: { outDir: output, copyPublicDir: false } })
   const files = ['licenses', 'lattice.svg', 'monogram.png', 'paper-texture.webp', 'pavilion.webp',
-    'seal.svg', ...data.events.map(e => e.id + '.webp')]
+    'seal.svg', ...data.events.filter(e => e.id !== 'nikah').map(e => e.id + '.webp')]
   for (const file of files) await cp('public/' + file, output + file, { recursive: true })
   await stationery(data, output)
   const result = spawnSync(process.execPath, ['scripts/prerender.mjs'], {

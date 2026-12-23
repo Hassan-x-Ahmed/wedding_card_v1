@@ -19,7 +19,7 @@ export async function verify(output, data, url) {
   assert.ok(html.includes(metadata(data).title.replaceAll('&', '&amp;')))
   assert.ok(html.includes('portrait-640.webp') && files.includes('portrait-1122.webp'))
   assert.ok(!files.includes('together.png') && !html.includes('together.png'))
-  assert.equal(files.includes('nikah.webp'), Boolean(data.nikah))
+  assert.equal(files.includes('nikah.webp'), data.events.some(e => e.id === 'nikah'))
   for (const prefix of ['share-', 'invitation-']) {
     const expected = prefix + data.card + '.jpg'
     assert.deepEqual(files.filter(f => f.startsWith(prefix)), [expected])
@@ -43,10 +43,13 @@ export async function verify(output, data, url) {
     assert.equal(files.includes(e.id + '.webp'), expected)
     assert.equal(html.includes(e.venue.name), expected)
     assert.equal(code.includes(e.venue.name), expected)
-    assert.equal(html.includes(e.venue.placeId), expected)
-    assert.equal(code.includes(e.venue.placeId), expected)
+    if (e.venue.placeId) {
+      assert.equal(html.includes(e.venue.placeId), expected)
+      assert.equal(code.includes(e.venue.placeId), expected)
+    } else {
+      assert.equal(html.includes(e.venue.address), expected)
+    }
   }
-  if (data.card === 'nikah') {
-    assert.ok(!html.includes('google.com/maps') && !html.includes('data:text/calendar'))
-  }
+  assert.doesNotMatch(html, /time and venue to follow|Nikah time to follow|share the ceremony time/i)
+  assert.ok(html.includes('google.com/maps') && html.includes('data:text/calendar'))
 }

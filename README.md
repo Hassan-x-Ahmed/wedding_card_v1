@@ -4,7 +4,7 @@ Four invitations each open differently and feature individual faceless portraits
 
 | Invitation | Karachi date and time | Run locally |
 | --- | --- | --- |
-| Nikah | Saturday 9 January 2027, time and venue to follow | `npm run dev:nikah` |
+| Nikah | Saturday 9 January 2027, 8–10 PM, dinner at 9 PM | `npm run dev:nikah` |
 | Barat | Thursday 14 January 2027, 8–10 PM | `npm run dev:barat` |
 | Valima | Saturday 16 January 2027, 2–4 PM | `npm run dev:valima` |
 | All three | Nikah, Barat and Valima | `npm run dev` |
@@ -60,8 +60,8 @@ Paths have the form `/invite/<code>/`. They prevent casual browsing between card
 
 - `src/data/catalogue.ts` holds the names, event details and card selection. Vite injects the selected record through `src/data/selection.ts` at build time.
 - Add the approved pair of parent names in `parents` and a family-approved WhatsApp URL in `assistance` when ready. These values would be public. Until then, the messages refer to the families and the sender of the invitation.
-- The Nikah currently has a date only. The countdown shows whole calendar days, then “Today” for the Karachi date. No placeholder map, time or calendar file is generated. When confirmed, add the timed schedule, end and venue to the event model and replace the date-only section.
-- `src/data/timing.ts` controls countdown and UTC calendar files. Timed events start with the first schedule item and end at their confirmed end time. The combined calendar includes the Barat and Valima with the same identifiers as their individual calendars.
+- The Nikah uses the written address for Google Maps directions. Add coordinates only after confirming the ground entrance.
+- `src/data/timing.ts` controls countdown and UTC calendar files. Timed events start with the first schedule item and end at their confirmed end time. The combined calendar includes the Nikah, Barat and Valima with the same identifiers as their individual calendars.
 - The interactive map loads near the venue section. Google Maps directions remain available with scripts disabled. See [asset and map notes](ASSETS.md).
 - `scripts/stationery.mjs` renders WebP artwork, sharing images and 1080 × 1500 JPEG invitations when the development server starts or the site builds. Restart the server after editing event data or artwork.
 - `docs/v4/` shows the openings and `docs/v3/` shows the interiors. Older captures and `VERIFICATION.md` document the earlier design. None of these are deployed.

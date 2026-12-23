@@ -67,6 +67,7 @@ const onlyVenue = wedding.events.length === 1 ? wedding.events[0] : undefined
 
 function Atlas({ staticOnly }: { staticOnly: boolean }) {
   const [event, setEvent] = useState(() => onlyVenue ?? (staticOnly ? undefined : selectedVenue(location.hash)))
+  const addressOnly = !!event && !event.venue.coordinates
   const [status, setStatus] = useState<'loading'|'ready'|'failed'>('loading')
   const [exploring, setExploring] = useState(false)
   const [expanded, setExpanded] = useState(false)
@@ -94,7 +95,8 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
   }, [])
 
   useEffect(() => {
-    const node = host.current!
+    const node = host.current
+    if (!node) return
     let disposed = false
     let failed = false
     let timer: ReturnType<typeof setTimeout>
@@ -177,7 +179,7 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
     </div>}
     {onlyVenue && <span hidden className="marker-source"><Icon name={onlyVenue.id === 'barat' ? 'lantern' : 'jasmine'}/></span>}
     <div className="map-layout">
-      {!staticOnly && <div className="mount" data-status={status} ref={mount} hidden={status === 'failed'}>
+      {!staticOnly && (!onlyVenue || onlyVenue.venue.coordinates) && <div className="mount" data-status={status} ref={mount} hidden={status === 'failed' || addressOnly}>
         <div className="street" ref={host} aria-label="Karachi venue map"/>
         {status === 'loading' && <p className="loading">Loading the map…</p>}
         {status === 'ready' && <div className="map-tools">
@@ -186,7 +188,7 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
           {canExpand && <button ref={expandButton} onClick={expand} aria-label={expanded ? 'Close expanded map' : 'Expand map'}>{expanded ? 'Close' : 'Expand'}</button>}
         </div>}
       </div>}
-      {status === 'failed' && <VenueDiagram selected={event} choose={choose}/>}
+      {!addressOnly && status === 'failed' && <VenueDiagram selected={event} choose={choose}/>}
       <div className="locations" key={event?.id ?? 'both'}>
         <span role="status" className="sr-only">{event?.venue.name ?? 'All venues'}</span>
         {(event ? [event] : wedding.events).map(e => <Address key={e.id} event={e}/>)}
@@ -195,7 +197,7 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
     </div>
     {!onlyVenue && <div className="calendar-set">
       <CalendarLink/>
-      <small>{wedding.events.map(e => e.name).join(' & ')}{wedding.nikah && ' · Nikah time to follow'}</small>
+      <small>{wedding.events.map(e => e.name).join(' · ')}</small>
     </div>}
   </section>
 }

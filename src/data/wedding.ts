@@ -8,10 +8,7 @@ export const single = wedding.card !== 'all'
 export const occasion = single ? wedding.events[0]?.name ?? 'Nikah' : 'Wedding'
 
 export function celebrations(data: Wedding = wedding) {
-  return [
-    ...(data.nikah ? [{ id: 'nikah', name: 'Nikah', date: data.nikah.date }] : []),
-    ...data.events.map(e => ({ id: e.id, name: e.name, date: e.schedule[0].start })),
-  ]
+  return data.events.map(e => ({ id: e.id, name: e.name, date: e.schedule[0].start }))
 }
 
 export function metadata(data: Wedding) {

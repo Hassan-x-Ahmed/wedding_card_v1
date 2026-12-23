@@ -1,6 +1,6 @@
 export type SymbolName = 'lantern' | 'procession' | 'dish' | 'car' | 'arch' | 'setting' | 'camera' | 'jasmine'
 export type Celebration = {
-  id: 'barat' | 'valima'
+  id: 'nikah' | 'barat' | 'valima'
   name: string
   confirmed: boolean
   schedule: { name: string; start: string; room?: string; symbol: SymbolName }[]
@@ -12,7 +12,6 @@ export const cards = ['nikah', 'barat', 'valima', 'all'] as const
 export type Card = typeof cards[number]
 export type Wedding = {
   card: Card
-  nikah?: { date: string; note: string }
   names: [string, string]
   city: string
   timeZone: string
@@ -29,7 +28,7 @@ export type Wedding = {
 const copy: Record<Card, Wedding['copy']> = {
   nikah: {
     prelude: 'With the blessings of Allah Almighty and their families',
-    invitation: 'Invite you to save the date for their Nikah.',
+    invitation: 'Invite you to join them for their Nikah and dinner.',
     lead: 'With faith, we begin.',
     body: 'As we enter the sacred bond of Nikah, we pray for a lifetime of love, mercy and understanding. Your presence and your duas would mean the world to us.',
     countdown: 'Until our Nikah',
@@ -62,17 +61,28 @@ const copy: Record<Card, Wedding['copy']> = {
 }
 
 // Each day's first entry is its start. All instants specify the Karachi offset.
+const groundAddress = 'Al-Ashraf Co-operative Housing Society, opposite Nasra School, Main Super Highway, Sector 2-A, Gulzar-e-Hijri, Scheme 33, Karachi'
 const wedding: Wedding = {
   card: 'all',
-  nikah: {
-    date: '2027-01-09',
-    note: 'We’ll share the ceremony time and venue soon.',
-  },
   names: ['Ammar', 'Areej'],
   city: 'Karachi',
   timeZone: 'Asia/Karachi',
   copy: copy.all,
   events: [
+    {
+      id: 'nikah', name: 'Nikah', confirmed: true,
+      schedule: [
+        { name: 'Nikah', start: '2027-01-09T20:00:00+05:00', symbol: 'arch' },
+        { name: 'Dinner', start: '2027-01-09T21:00:00+05:00', symbol: 'dish' },
+      ],
+      end: '2027-01-09T22:00:00+05:00',
+      venue: {
+        name: 'Football Ground',
+        address: groundAddress,
+        pin: 'Football Ground, ' + groundAddress + ', Pakistan',
+        source: 'Address supplied by the family. Exact entrance unverified.',
+      },
+    },
     {
       id: 'barat', name: 'Barat', confirmed: true,
       schedule: [
@@ -118,7 +128,6 @@ export function invitationFor(card: Card): Wedding {
   if (card === 'all') return wedding
   return {
     ...wedding, card, copy: copy[card],
-    nikah: card === 'nikah' ? wedding.nikah : undefined,
     events: wedding.events.filter(event => event.id === card),
   }
 }

@@ -48,7 +48,7 @@ function frame(w, h, ink, paper, gold, card) {
 
 export async function stationery(data, output) {
   await mkdir(output, { recursive: true })
-  const { card, events, nikah } = data
+  const { card, events } = data
   const entries = celebrations(data)
   const names = data.names.join(' & ')
   const title = card === 'all' ? 'Wedding celebrations' : entries[0].name
@@ -62,13 +62,14 @@ export async function stationery(data, output) {
   await save(sharp('artwork/openings/' + card + '.png').resize(940).webp({ quality: 88 }), 'opening.webp')
   const portrait = card === 'all' ? 'public/together.png' : 'artwork/' + card + '.png'
   for (const e of events) {
+    if (e.id === 'nikah') continue
     const scene = e.id === 'barat' ? 'rukhsati' : 'lunch'
     await save(sharp('artwork/' + scene + '.png').resize(1100).webp({quality:84}), scene + '.webp')
   }
   for (const width of [640,1122]) {
     await save(sharp(portrait).resize(width).webp({ quality: 86 }), 'portrait-' + width + '.webp')
   }
-  if (nikah) await save(sharp('artwork/nikah.png').resize(820).webp({ quality: 84 }), 'nikah.webp')
+  if (events.some(e => e.id === 'nikah')) await save(sharp('artwork/nikah.png').resize(820).webp({ quality: 84 }), 'nikah.webp')
 
   const [ink, paper, gold] = palette[card]
   const heading = (x, y, size, max) => text(title.toUpperCase(), x, y, size, max, gold, label, .19)
@@ -87,7 +88,9 @@ export async function stationery(data, output) {
   }
   const dates = entries.map(e => longDate(e.date).split(', ')[1])
   const day = card === 'all' ? dates.map(s => s.split(' ')[0]).join('  ·  ') + ' ' + dates[0].slice(dates[0].indexOf(' ')+1) : longDate(entries[0].date)
-  const range = e => eventTime(e.schedule[0].start) + ' – ' + eventTime(e.end)
+  const range = e => e.id === 'nikah'
+    ? e.schedule.map(s => s.name + ' ' + eventTime(s.start)).join('   ·   ')
+    : eventTime(e.schedule[0].start) + ' – ' + eventTime(e.end)
   const subtitle = card === 'all' ? entries.map(e => e.name).join('   ·   ') :
     events.length ? range(events[0]) + '   ·   ' + data.city : data.city + ', Pakistan'
   const preview = frame(1200,630,ink,paper,gold,card) + heading(755,169,28,640) +
@@ -102,11 +105,18 @@ export async function stationery(data, output) {
       const event = events.find(item => item.id === e.id)
       const y = 1022 + index * 131
       print += text(e.name + '  ·  ' + dates[index],540,y,50,930,ink) +
-        text(event ? range(event) + '   ·   ' + event.venue.name : 'Time and venue to follow',540,y+47,31,902,gold,label)
+        text(range(event) + '   ·   ' + event.venue.name,540,y+47,31,902,gold,label)
     })
   } else {
     print += text(day,540,1053,66,920,ink)
-    if (events.length) {
+    if (card === 'nikah') {
+      const e = events[0]
+      const parts = e.venue.address.split(', ')
+      print += text(range(e),540,1116,35,880,gold,label,.06) +
+        text(e.venue.name,540,1195,64,895,ink,italic) +
+        [parts[0],parts.slice(1,3).join(', '),parts.slice(3).join(', ')].map((line,i) =>
+          text(line,540,1250+i*43,32,897,ink,label)).join('')
+    } else {
       const e = events[0]
       const parts = e.venue.address.split(', ')
       const middle = Math.ceil(parts.length / 2)
@@ -114,7 +124,7 @@ export async function stationery(data, output) {
         text(e.venue.name,540,1230,69,895,ink,italic) +
         [parts.slice(0,middle),parts.slice(middle)].filter(a => a.length).map((line,i) =>
           text(line.join(', '),540,1297+i*42,32,897,ink,label)).join('')
-    } else print += text('Time and venue to follow',540,1160,48,850,gold,italic) + rule(540,1250)
+    }
   }
   print += text((data.city + ', Pakistan').toUpperCase(),540,1410,24,810,gold,label,.22)
   const layers = [await art(420,382,330)]

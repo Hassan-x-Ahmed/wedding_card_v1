@@ -44,7 +44,7 @@ try {
       }
       await page.evaluate(()=>scrollTo(0,0))
     }
-    assert.equal(await page.locator('.atlas').count(), Number(card !== 'nikah'))
+    assert.equal(await page.locator('.atlas').count(), 1)
     const save = await page.locator('.save-card').getAttribute('href')
     assert.ok(save.endsWith('invitation-' + card + '.jpg'))
     for (const prefix of ['share','invitation']) {
@@ -74,6 +74,15 @@ try {
       await page.locator('.date-strip a[href="#' + id + '"]').click()
       await page.waitForFunction(expected => document.activeElement.id === expected, id)
     }
+    if (ids.includes('nikah')) {
+      assert.deepEqual(await page.locator('#nikah li time').allTextContents(),['8:00 PM','9:00 PM'])
+      assert.deepEqual(await page.locator('#nikah li h4').allTextContents(),['Nikah','Dinner'])
+      assert.equal(await page.locator('[download="nikah.ics"]').count(),1)
+      if (card === 'all') await page.locator('.map-tabs button[aria-label^="Nikah"]').click()
+      assert.match(await page.locator('.locations address').innerText(), /opposite Nasra School/)
+      assert.equal(await page.locator('.mount:visible').count(),0)
+      if (card === 'all') await page.locator('.both').click()
+    }
     if (card !== 'nikah') {
       await page.locator('.atlas').scrollIntoViewIfNeeded()
       await page.locator('.mount[data-status="ready"]').waitFor({timeout:10000})
@@ -83,7 +92,7 @@ try {
         await page.locator('.locations .place').waitFor()
         assert.match(await page.locator('.locations').innerText(), /Sapphire/)
         await page.locator('.both').click()
-        assert.equal(await page.locator('.place').count(), 2)
+        assert.equal(await page.locator('.place').count(), 3)
       } else {
         assert.equal(await page.locator('address').count(),1)
         assert.equal(await page.locator('.atlas .calendar-link').count(),1)
@@ -148,7 +157,7 @@ try {
     const fallback = await browser.newPage({javaScriptEnabled:false})
     await fallback.goto(url)
     assert.equal(await fallback.locator('article').count(),ids.length)
-    assert.equal(await fallback.locator('a[download$=".ics"]').count(),card === 'all' ? 3 : Number(card !== 'nikah'))
+    assert.equal(await fallback.locator('a[download$=".ics"]').count(),card === 'all' ? 4 : 1)
     const response = await fallback.request.get(new URL(await fallback.locator('.save-card').getAttribute('href'),url).href)
     assert.equal(response.headers()['content-type'], 'image/jpeg')
     await fallback.close()
