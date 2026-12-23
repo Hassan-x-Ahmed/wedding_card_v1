@@ -20,21 +20,14 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          VITE_SITE_URL: https://example.invalid/
+          VITE_SITE_URL: https://example.org/
       - run: npm run lint
       - run: npm run test:browser
-        env:
-          CARD_PROOFS: 'true'
-      - name: Check printed details
-        run: |
-          cd node_modules/.tmp
-          for f in parents dua farewell luncheon help; do
-            base64 -w 4000 "$f.jpg" | sed "s/^/Proof $f /"
-          done
       - name: Prepare a separate temporary Netlify Drop build
         run: |
           node scripts/cards.mjs build
           node scripts/phone.mjs --offline
+          node scripts/phone.mjs --verify
       - uses: actions/upload-artifact@v4
         with:
           name: phone-test

@@ -1,6 +1,6 @@
 # Ammar & Areej
 
-Four invitations each open differently and share a faceless portrait, a blessing and a signed note. Each page has its own HTML, browser bundle, note, countdown, sharing image and downloadable invitation. Only the combined invitation lists all three celebrations.
+Four invitations each open differently and feature individual faceless portraits, a blessing, a family introduction and a signed note. Each page has its own HTML, browser bundle, note, countdown, sharing image and downloadable invitation. Only the combined invitation lists all three celebrations.
 
 | Invitation | Karachi date and time | Run locally |
 | --- | --- | --- |
@@ -11,7 +11,13 @@ Four invitations each open differently and share a faceless portrait, a blessing
 
 Use Node 24. Run `npm ci` once, then use the Vite URL printed by a development command. Opening the source HTML directly skips the TypeScript build.
 
-Compare the [mobile invitations](docs/v3/mobile.jpg), [sharing images](docs/v3/sharing.jpg) and [downloadable cards](docs/v3/downloads.jpg). The mobile views show the first screen after opening.
+## Phone testing
+
+Connect the computer and phones to the same trusted Wi-Fi network. Run `npm ci`, then `npm run phone`. Open `.phone-links.local.html` in a browser on the computer and scan a QR code. The terminal also prints the four links. Keep it running until finished and stop with Ctrl+C. Only the built site is served. If a VPN or virtual adapter is selected, set `PHONE_IP` to your computer's private Wi-Fi IPv4 address before running the command. The QR sheet stays outside the site.
+
+For testing away from home, download the **phone-test** artifact on a successful GitHub Actions run. Extract it, upload only `dist` to Netlify Drop, then open `phone-links.html` locally and enter the HTTPS site address. The artifact and all test paths are visible to users who can download the artifact. Each review build uses fresh test paths. Use the seeded Netlify build for distribution and to embed the correct public QR code in each saved invitation.
+
+Earlier design references include the [mobile invitations](docs/v3/mobile.jpg), [sharing images](docs/v3/sharing.jpg) and [downloadable cards](docs/v3/downloads.jpg). The mobile views show the first screen after opening.
 
 ## Openings
 
@@ -53,6 +59,7 @@ Paths have the form `/invite/<code>/`. They prevent casual browsing between card
 ## Editing
 
 - `src/data/catalogue.ts` holds the names, event details and card selection. Vite injects the selected record through `src/data/selection.ts` at build time.
+- Add the approved pair of parent names in `parents` and a family-approved WhatsApp URL in `assistance` when ready. These values would be public. Until then, the messages refer to the families and the sender of the invitation.
 - The Nikah currently has a date only. The countdown shows whole calendar days, then “Today” for the Karachi date. No placeholder map, time or calendar file is generated. When confirmed, add the timed schedule, end and venue to the event model and replace the date-only section.
 - `src/data/timing.ts` controls countdown and UTC calendar files. Timed events start with the first schedule item and end at their confirmed end time. The combined calendar includes the Barat and Valima with the same identifiers as their individual calendars.
 - The interactive map loads near the venue section. Google Maps directions remain available with scripts disabled. See [asset and map notes](ASSETS.md).
