@@ -1,4 +1,4 @@
-import { useContext, useState, type CSSProperties } from 'react'
+import { useContext, useState } from 'react'
 import { directions, eventTime, longDate, single, wedding, type Celebration } from '../data/wedding'
 import { calendarEligible, calendar } from '../data/timing'
 import { nikahMode, scrollMode, valimaMode } from '../scrollMode'
@@ -145,7 +145,7 @@ function hideFailedArt(image:HTMLImageElement) {
 
 function ReceptionArt({event}:{event:Celebration}) {
   return <>
-    <figure className="event-art" style={{ '--silhouette': 'url(' + import.meta.env.BASE_URL + event.id + '.webp)' } as CSSProperties}>
+    <figure className="event-art">
       {(scrollMode || (!single && event.id === 'barat')) && <div className="shutters" aria-hidden="true"><i/><i/></div>}
       <i className="art-arch" aria-hidden="true"/>
       <img className="event-couple" onError={single ? undefined : e=>hideFailedArt(e.currentTarget)} width="720" height="900" loading="lazy" decoding="async"

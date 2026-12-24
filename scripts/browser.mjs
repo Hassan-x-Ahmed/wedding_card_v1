@@ -43,6 +43,13 @@ try {
     checked.add(card)
     const ids = card === 'all' ? ['nikah','barat','valima'] : [card]
     assert.deepEqual(await page.locator('article').evaluateAll(items => items.map(e => e.id)), ids)
+    // Both shimmer layers must use the couple image, even under nested guest paths.
+    const masks = await page.locator('.event-art').evaluateAll(art => art.map(figure => {
+      const image = figure.querySelector('.event-couple').src
+      return [getComputedStyle(figure, '::after').maskImage, getComputedStyle(figure.querySelector('.silk')).maskImage]
+        .every(mask => mask === 'url("' + image + '")')
+    }))
+    assert.deepEqual(masks, ids.filter(id => id !== 'nikah').map(() => true), card + ' artwork masks')
     assert.equal(await page.locator('.cover').count(), 0)
     assert.equal(await page.locator('.parents').count(),1)
     assert.equal(await page.locator('.dua').count(),Number(ids.includes('nikah')))
