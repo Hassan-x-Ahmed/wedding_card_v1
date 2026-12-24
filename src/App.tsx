@@ -1,13 +1,17 @@
 import { useCallback, useLayoutEffect, useState } from 'react'
+import { InvitationTime, useInvitationClock } from './useInvitationClock'
 import { InvitationCover } from './components/InvitationCover'
 import { InvitationHero, Blessing, Note, Closing } from './components/Stationery'
 import { Countdown, Celebrations } from './components/Details'
 import { VenueMap } from './components/VenueMap'
 import { rememberOpening, skipCover } from './opening'
 import { selectedVenue } from './data/venues'
+import { single } from './data/wedding'
+import { scrollMode } from './scrollMode'
 import { mountMotion } from './motion'
 
 export default function App() {
+  const time = useInvitationClock()
   const [covered, setCovered] = useState(() => !skipCover())
   const [cleared, setCleared] = useState(false)
   const release = useCallback(() => setCleared(true), [])
@@ -27,7 +31,20 @@ export default function App() {
     }
     focusDestination()
     window.addEventListener('hashchange', focusDestination)
-    return () => window.removeEventListener('hashchange', focusDestination)
+    // Reusing the current fragment does not fire hashchange.
+    function repeat(e: MouseEvent) {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
+      const link = e.target instanceof Element && e.target.closest('a[href^="#"]')
+      if (link && link.getAttribute('href') === location.hash) {
+        e.preventDefault()
+        focusDestination()
+      }
+    }
+    if (!single) document.addEventListener('click', repeat)
+    return () => {
+      window.removeEventListener('hashchange', focusDestination)
+      document.removeEventListener('click', repeat)
+    }
   }, [covered])
 
   function replay() {
@@ -42,15 +59,18 @@ export default function App() {
       setCovered(false)
     }} />}
     <main inert={covered && !cleared}>
-      <InvitationHero/>
-      <div className="spread">
-        <Blessing/>
-        <Note/>
-        <Countdown/>
-        <Celebrations/>
-        <VenueMap/>
-        <Closing replay={replay}/>
-      </div>
+      <InvitationTime.Provider value={time}>
+        <InvitationHero/>
+        <div className="spread">
+          <Blessing/>
+          <Note/>
+          {scrollMode && <div className="dusk" aria-hidden="true"><i/></div>}
+          <Countdown/>
+          <Celebrations/>
+          <VenueMap/>
+          <Closing replay={replay}/>
+        </div>
+      </InvitationTime.Provider>
     </main>
   </>
 }

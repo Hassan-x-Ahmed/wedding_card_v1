@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { wedding, type Celebration } from '../data/wedding'
+import { calendarEligible } from '../data/timing'
 import { mapHash, selectedVenue, shortDate } from '../data/venues'
 import { CalendarLink, Directions, EventDate } from './Details'
 import { Icon } from './Ornaments'
@@ -77,18 +78,31 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
   const host = useRef<HTMLDivElement>(null)
   const chart = useRef<Chart | null>(null)
 
+  // Refit only after React restores the map container following address-only mode.
+  useEffect(() => {
+    if (onlyVenue) return
+    if (addressOnly) {
+      chart.current?.explore(false)
+      return
+    }
+    const frame = requestAnimationFrame(() => chart.current?.show(event))
+    return () => cancelAnimationFrame(frame)
+  }, [event, addressOnly])
+
   function choose(next?: Celebration) {
     const hash = mapHash(next)
     if (location.hash !== hash) history.pushState(null, '', hash)
+    if (next && !next.venue.coordinates) setExploring(false)
     setEvent(next)
-    chart.current?.show(next)
+    if (onlyVenue) chart.current?.show(next)
   }
 
   useEffect(() => {
     const sync = () => {
       const next = onlyVenue ?? selectedVenue(location.hash)
+      if (next && !next.venue.coordinates) setExploring(false)
       setEvent(next)
-      chart.current?.show(next)
+      if (onlyVenue) chart.current?.show(next)
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -168,8 +182,9 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
       <EventDate event={onlyVenue}/>
     </> : <>
       <h2 id="atlas-title">Join us in Karachi</h2>
-      <p>{staticOnly ? 'Open a venue in Google Maps.' : 'Choose a celebration for directions.'}</p>
+      {(staticOnly || event) && <p>{staticOnly ? 'Open a venue in Google Maps.' : 'Choose a celebration for directions.'}</p>}
     </>}
+    {!onlyVenue && !event && !staticOnly && <p className="map-key">Barat and Valima are marked on the map. Nikah directions use the written address.</p>}
     {!staticOnly && !onlyVenue && <div className="map-tabs" role="group" aria-label="Venue selection">
       <button aria-pressed={!event} onClick={() => choose()} aria-label="Show all venues">All<span> venues</span></button>
       {wedding.events.map(e => <button key={e.id} aria-pressed={event === e} onClick={() => choose(e)}
@@ -197,7 +212,7 @@ function Atlas({ staticOnly }: { staticOnly: boolean }) {
     </div>
     {!onlyVenue && <div className="calendar-set">
       <CalendarLink/>
-      <small>{wedding.events.map(e => e.name).join(' · ')}</small>
+      <small>{wedding.events.filter(calendarEligible).map(e => e.name).join(' · ')}</small>
     </div>}
   </section>
 }

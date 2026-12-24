@@ -46,13 +46,18 @@ export function calendar(data: Celebration | Celebration[], now: number) {
   ].map(fold).join('\r\n')
 }
 
-function calendarEntry(data: Celebration, now: number) {
+export function calendarEligible(data: Celebration) {
   const start = instant(data.schedule[0]?.start)
   const end = instant(data.end)
-  if (!data.confirmed || !(end > start)) return null
-  const valid = data.schedule.every((e, i, all) =>
+  if (!data.confirmed || !(end > start)) return false
+  return data.schedule.every((e, i, all) =>
     instant(e.start) < end && (!i || instant(e.start) > instant(all[i - 1].start)))
-  if (!valid) return null
+}
+
+function calendarEntry(data: Celebration, now: number) {
+  if (!calendarEligible(data)) return null
+  const start = instant(data.schedule[0].start)
+  const end = instant(data.end)
   return [
     'BEGIN:VEVENT', 'UID:' + utc(start) + '-aa@wedding-card.local',
     'DTSTAMP:' + utc(now), 'DTSTART:' + utc(start), 'DTEND:' + utc(end),

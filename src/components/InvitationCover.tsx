@@ -1,14 +1,15 @@
+import { nikahMode, scrollMode, valimaMode } from '../scrollMode'
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { gsap } from 'gsap'
 import { occasion, wedding } from '../data/wedding'
-import { guardOpening, motionQuery, openingConfig } from '../opening'
+import { guardOpening, motionQuery, openingTiming } from '../opening'
 import { revealHero } from '../heroReveal'
 import './openings/cover.css'
 import Opening from './openings/selected'
 
 // Relative CSS URLs resolve against the built assets directory, one level below the invitation.
 const art = new URL(import.meta.env.BASE_URL + 'opening.webp', document.baseURI).href
-const timing = openingConfig[wedding.card]
+const timing = openingTiming(wedding.card, scrollMode)
 
 function unfold(release: () => void, finish: () => void) {
   const t = gsap.timeline({ paused:true, defaults:{ ease:'power2.out' } })
@@ -35,7 +36,7 @@ function unfold(release: () => void, finish: () => void) {
 export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; onClear: () => void }) {
   const cover = useRef<HTMLDivElement>(null)
   const [openingNow, setOpening] = useState(false)
-  const [guard] = useState(() => guardOpening(onFinish, wedding.card))
+  const [guard] = useState(() => guardOpening(onFinish, wedding.card, scrollMode))
 
   useLayoutEffect(() => {
     const root = cover.current!
@@ -53,6 +54,7 @@ export function InvitationCover({ onFinish, onClear }: { onFinish: () => void; o
       document.documentElement.style.overflow = previous
       root.classList.add('cleared')
       root.removeAttribute('aria-modal')
+      if (scrollMode || nikahMode || valimaMode || wedding.card === 'all') root.inert = true
       onClear()
     }
     const open = () => guard.start(() => {

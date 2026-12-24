@@ -12,7 +12,8 @@ test('dates, weekdays and start times stay in Karachi', () => {
   assert.equal(longDate(barat.schedule[0].start), 'Thursday, 14 January 2027')
   assert.equal(longDate(valima.schedule[0].start), 'Saturday, 16 January 2027')
   assert.equal(eventTime('2027-01-14T15:00Z'), '8:00 PM')
-  assert.equal(eventTime(valima.schedule[0].start), '2:00 PM')
+  assert.equal(eventTime(valima.schedule[0].start), '1:30 PM')
+  assert.equal(eventTime(valima.schedule[1].start), '2:00 PM')
 })
 
 test('guests overseas see the same countdown', () => {
@@ -26,7 +27,7 @@ for (const [boundary, expected] of [
   ['2027-01-09T22:00', ['nikah active', 'barat', 'barat']],
   ['2027-01-14T20:00', ['barat', 'barat active', 'barat active']],
   ['2027-01-14T22:00', ['barat active', 'valima', 'valima']],
-  ['2027-01-16T14:00', ['valima', 'valima active', 'valima active']],
+  ['2027-01-16T13:30', ['valima', 'valima active', 'valima active']],
   ['2027-01-16T16:00', ['valima active', null, null]],
 ]) {
   test('one minute before, at and after ' + boundary + ' Karachi', () => {
@@ -66,7 +67,7 @@ test('calendar entries require confirmed, offset-qualified ranges', () => {
   assert.equal(calendar({ ...barat, end:barat.schedule[1].start }, 0), null)
   assert.equal(countdown(0, [{ ...barat, confirmed:false }]), null)
   assert.match(calendar(barat, 0), /DTSTART:20270114T150000Z\r\nDTEND:20270114T170000Z/)
-  assert.match(calendar(valima, 0), /DTSTART:20270116T090000Z\r\nDTEND:20270116T110000Z/)
+  assert.match(calendar(valima, 0), /DTSTART:20270116T083000Z\r\nDTEND:20270116T110000Z/)
   for (const e of wedding.events) {
     assert.ok(calendar(e, 0).split('\r\n').every(line => Buffer.byteLength(line) <= 75))
   }
@@ -91,7 +92,7 @@ test('animation errors fail open and unmount cancels recovery', () => {
   assert.equal(finished, 1)
 })
 
-for (const [card, ms] of Object.entries({ nikah:4400, barat:4800, valima:4600, all:5000 })) {
+for (const [card, ms] of Object.entries({ nikah:4400, barat:4800, valima:4600, all:4400 })) {
   test(card + ' recovers if its opening stalls', t => {
     t.mock.timers.enable({ apis: ['setTimeout'] })
     let finished = 0

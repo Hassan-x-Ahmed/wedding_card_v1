@@ -1,53 +1,45 @@
-import { useRef, useState, useEffect } from 'react'
+import { useContext, useRef } from 'react'
 import { celebrations, wedding, couple, eventTime, longDate, single } from '../data/wedding'
-import { SceneTrack } from './SceneTrack'
-import { scrollMode } from '../scrollMode'
+import { JasmineArch, SceneTrack } from './SceneTrack'
+import { nikahMode, scrollMode, valimaMode } from '../scrollMode'
 import { Bouquet, Engraving, Divider } from './Engraving'
 import { Seal } from './Ornaments'
 
-import { invitationCountdown } from '../data/timing'
+import { InvitationTime } from '../useInvitationClock'
 import '../keepsake.css'
 
 const entries = celebrations()
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat('en-GB', { ...options, timeZone: wedding.timeZone }).format(new Date(date))
 
-function InvitationDates() {
-  const [next,setNext] = useState('')
-  useEffect(() => {
-    if (single) return
-    const update = () => {
-      const state = invitationCountdown(Date.now())
-      setNext(state?.event.id ?? '')
-    }
-    update()
-    const timer = setInterval(update,60000)
-    document.addEventListener('visibilitychange',update)
-    return () => {
-      clearInterval(timer)
-      document.removeEventListener('visibilitychange',update)
-    }
-  }, [])
-  if (!single) return <>
+function AlbumDates() {
+  const current = useContext(InvitationTime)
+  const label = current?.remaining ? 'Next' : 'Now'
+  return <>
     <p className="dates">{format(entries[0].date, { month: 'long', year: 'numeric' })}</p>
-    <nav className="date-strip" aria-label="Jump to a celebration">
-      {entries.map(e => <a aria-current={e.id === next ? 'date' : undefined} key={e.id} href={'#' + e.id} aria-label={e.name + ', ' + longDate(e.date)}>
+    <nav id="dates" tabIndex={-1} className="date-strip" aria-label="Jump to a celebration">
+      {entries.map(e => <a aria-current={e.id === current?.event.id ? 'date' : undefined} key={e.id} href={'#' + e.id} aria-label={e.name + ', ' + longDate(e.date) + (e.id === current?.event.id ? ', ' + label : '')}>
         <span>{e.name}</span>
         <time dateTime={e.date}>{format(e.date, { day: '2-digit' })}</time>
         <small>{format(e.date, { weekday: 'long' })}</small>
+        <b aria-hidden="true">{e.id === current?.event.id && label}</b>
       </a>)}
     </nav>
     <p className="date-hint">Select a date to explore the celebration.</p>
     <p className="city">{wedding.city}, Pakistan</p>
   </>
+}
+
+function InvitationDates() {
+  if (!single) return <AlbumDates/>
   const item = entries[0]
   const event = wedding.events[0]
   return <>
     <time className="dates" dateTime={item.date}>{longDate(item.date)}</time>
     <p className="hours">{eventTime(item.date)}{event.end && ' – ' + eventTime(event.end)}</p>
-    <p className="hero-venue">{event.venue.name}, {wedding.city}</p>
+    <p className="hero-venue">{event.venue.name}, {nikahMode && <>Al-Ashraf Society<br/></>}{wedding.city}</p>
     <nav className="shortcuts" aria-label="Invitation details">
-      <a href={'#' + item.id}>Schedule</a>
+      <a href={valimaMode ? '#valima-schedule' : nikahMode ? '#nikah-schedule' : scrollMode ? '#barat-schedule' : '#' + item.id}>Schedule</a>
       <a href="#venue">Venue</a>
     </nav>
   </>
@@ -56,6 +48,7 @@ function InvitationDates() {
 export function InvitationHero() {
   return <header className="hero ivory">
     <Engraving/>
+    {scrollMode && <span className="handoff" aria-hidden="true"/>}
     <div className="hero-text">
       <p className="families">{wedding.copy.prelude}</p>
       <h1 id="couple" tabIndex={-1}>{wedding.names[0]} <em>&amp;</em> {wedding.names[1]}</h1>
@@ -76,6 +69,7 @@ export function InvitationHero() {
 export function Blessing() {
   return <section className="blessing ivory" id="blessing" tabIndex={-1} aria-label="Blessing">
     <div className="gold-rule" aria-hidden="true"/>
+    {nikahMode && <JasmineArch/>}
     {scrollMode && <svg className="prayer-arch" viewBox="0 0 340 116" fill="none" stroke="currentColor" aria-hidden="true">
       {[1,-1].map(side => <g key={side} transform={'translate(170 0) scale('+side+' 1)'}>
         <path pathLength="1" d="M0 7C21 40 93 20 99 56Q160 54 160 114M0 15C25 42 88 29 94 62Q153 60 153 114"/>
@@ -111,7 +105,7 @@ export function Note() {
     nikah:'ivory and gold', barat:'black and crimson', valima:'navy and blush pink', all:'gold embroidery',
   })[wedding.card]
   return <section className="note ivory" id="our-beginning" tabIndex={-1} aria-label="Our beginning">
-    <section className="parents" aria-label="Our families">
+    <SceneTrack name="portrait" lead={<section className="parents" aria-label="Our families">
       <p>With the blessings of our parents</p>
       {wedding.names.map((name,i) => <div key={name}>
         {i === 1 && <Divider/>}
@@ -119,9 +113,9 @@ export function Note() {
         {wedding.parents && <p>{i ? 'Daughter' : 'Son'} of {wedding.parents[i]}</p>}
       </div>)}
       {!wedding.parents && <p>Our families invite you to share in our joy and remember us in your prayers.</p>}
-    </section>
-    <SceneTrack name="portrait">
+    </section>}>
     <figure className="portrait">
+      {valimaMode && <><Bouquet className="rose-left"/><Bouquet className="rose-right"/></>}
       <img width="1122" height="1402" loading="lazy" decoding="async" alt={alt}
         srcSet={base + 'portrait-640.webp 640w, ' + base + 'portrait-1122.webp 1122w'}
         sizes="(max-width: 482px) 85vw, 410px" src={base + 'portrait-1122.webp'}/>
@@ -130,9 +124,7 @@ export function Note() {
         <path pathLength="1" d={jasmineArch} transform="translate(1122 0) scale(-1 1)"/>
       </svg>
       <i className="silk" aria-hidden="true"/>
-      {scrollMode && <span className="garden" aria-hidden="true">
-        <Bouquet/><Bouquet className="mirror"/>
-      </span>}
+
       {typeof window !== 'undefined' && <button className="expand-art" aria-label="Enlarge portrait"
         onClick={() => viewer.current?.showModal()}>⤢</button>}
     </figure>

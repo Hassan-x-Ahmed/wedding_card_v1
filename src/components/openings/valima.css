@@ -42,3 +42,20 @@
 .envelope-copy .caption { top:21%; font-size:6.4cqw; font-style:italic; }
 .envelope-copy .caption + .caption { top:79.4%; font:500 8.35cqw var(--display); }
 [data-card=valima] .prompt { bottom:9%; }
+
+/* Keep the paper independent of the hinged flap during the handoff. */
+.folded .insert { right:auto; bottom:auto; width:88%; height:31.5%; outline-offset:-4px }
+.folded .insert img { width:33cqw }
+.folded .insert .frame {
+  inset:0; color:#b98d4b; --crest:min(24%,132px); opacity:.72; container-type:size;
+}
+.folded .insert .bouquet { width:min(15cqh,14%); color:#ab626e }
+.folded .insert .finial,.folded .insert .bud { display:none }
+.cover:has(.folded) .outer-mask { box-shadow:none }
+.folded .flap { transform-origin:50% 33%; backface-visibility:visible }
+.folded .lining { transform:rotateY(180deg) translateZ(.2px) }
+.folded .flap-top { transform:translateZ(.2px) }
+[data-card=valima] .cover.cleared[inert] .skip { display:none }
+[data-card=valima] .cover:has(.folded) .blush {
+  mask-image:linear-gradient(transparent 1%,black 11% 23%,transparent 34% 66%,black 77% 90%,transparent 99%);
+}

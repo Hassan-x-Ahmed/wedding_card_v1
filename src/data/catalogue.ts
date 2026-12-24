@@ -104,8 +104,8 @@ const wedding: Wedding = {
     {
       id: 'valima', name: 'Valima', confirmed: true,
       schedule: [
-        { name: 'Guest welcome', start: '2027-01-16T14:00:00+05:00', symbol: 'arch' },
-        { name: 'Lunch', start: '2027-01-16T14:30:00+05:00', symbol: 'setting' },
+        { name: 'Guest welcome', start: '2027-01-16T13:30:00+05:00', symbol: 'arch' },
+        { name: 'Lunch', start: '2027-01-16T14:00:00+05:00', symbol: 'setting' },
         { name: 'Family photos', start: '2027-01-16T15:30:00+05:00', symbol: 'camera' },
       ],
       end: '2027-01-16T16:00:00+05:00',

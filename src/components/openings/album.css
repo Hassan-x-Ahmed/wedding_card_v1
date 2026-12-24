@@ -24,3 +24,161 @@
 .leather span { display:block; margin-top:1.4cqh; text-transform:uppercase; font:500 3.1cqw var(--display); letter-spacing:.26em; font-variant-numeric:lining-nums; }
 .ribbon { position:absolute; width:85.2%; top:60.1%; left:4.7%; overflow:visible; filter:drop-shadow(0 .6cqw .6cqw #170802b8); }
 [data-card=all] .prompt { bottom:7.5%; }
+
+/* Printed index and chapter furnishings, including the static invitation. */
+[data-card=all] .cover.cleared .skip { display:none }
+[data-card=all] #dates { scroll-margin-top:32svh; margin-bottom:6px }
+#dates a[href="#nikah"] { --tab:#1e523f }
+#dates a[href="#barat"] { --tab:#792337 }
+#dates a[href="#valima"] { --tab:#1b3452; --trim:#ecafb1 }
+#dates a { color:var(--tab) }
+#dates a time { color:inherit }
+#dates b {
+  background:var(--tab); color:#fff7e0; width:15px; height:23px; margin-top:3px;
+  box-shadow:inset 0 2px var(--trim,#d9b571);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);
+  font:400 10px/1.68 Inter,sans-serif; letter-spacing:.05em;
+}
+#dates [aria-current] b { width:46px; padding-top:1px }
+#dates [aria-current] time { text-decoration:underline 1.5px; text-underline-offset:3px }
+[data-card=all] .chapter-links { display:flex; justify-content:center; margin:4px auto }
+.chapter-links a,.back-dates {
+  font:500 italic 1.22rem/1.2 var(--display); padding:0 16px;
+  text-decoration:underline 1px var(--line); text-underline-offset:5px;
+}
+.chapter-links a+a { position:relative }
+.chapter-links a+a::before { content:''; position:absolute; left:0; width:1px; height:42%; background:var(--line) }
+.back-dates { margin:4px auto 12px; font-size:1.1rem }
+.back-dates::before { content:'↑'; margin-right:8px; text-decoration:none }
+[data-card=all] #events article { padding:44px 5% 0; overflow:clip }
+[data-card=all] #events #barat { padding-top:64px }
+[data-card=all] #events #valima { padding-bottom:18px; --line:#a36b46 }
+[data-card=all] #valima>.chapter { max-width:64% }
+[data-card=all] #events article>.top { top:18px; width:min(17%,105px) }
+[data-card=all] #barat .chandelier { width:min(20%,122px) }
+[data-card=all] #barat .chandelier.small { width:min(17%,102px) }
+[data-card=all] #barat .arrival { margin-top:0 }
+[data-card=all] .nikah-art { position:relative; margin:15px auto 0; width:min(72vw,320px) }
+.nikah-art .jasmine-arch { position:absolute; width:110%; left:-5%; top:-3%; height:30%; color:#ac863a; pointer-events:none }
+[data-card=all] #nikah>.divider { margin:8px auto 0 }
+[data-card=all] #events .facing { display:flex; flex-direction:column; gap:18px; align-items:center; margin:0 auto }
+[data-card=all] #events .event-art { width:min(60vw,250px); margin:20px auto 0 }
+[data-card=all] #barat .shutters {
+  position:absolute; inset:-3% -5% 12%; z-index:-1; display:flex; overflow:hidden;
+  border-radius:50% 50% 8% 8% / 38% 38% 5% 5%; pointer-events:none;
+}
+[data-card=all] #barat .shutters i { width:50%; background:url('/lattice.svg') center/44px; opacity:.48; border-inline:1px solid var(--foil) }
+[data-card=all] #events .luncheon { width:100%; max-width:490px; margin:0 auto }
+[data-card=all] .luncheon .sunlight {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  background:linear-gradient(119deg,transparent 39%,#fffbe790 50%,transparent 61%);
+}
+[data-card=all] #events .schedule {
+  container-type:inline-size; --diameter:38px; --gap:clamp(5px,2.3vw,13px);
+  width:min(100%,400px); margin:0 auto; padding:0; scroll-margin-top:10svh;
+}
+[data-card=all] #events ol { width:100% }
+[data-card=all] #events li {
+  grid-template-columns:calc(40% - var(--gap) - var(--diameter)/2) var(--diameter) 1fr;
+  min-height:clamp(68px,19.5vw,84px); gap:var(--gap); padding:8px 0;
+  font-size:clamp(1.24rem,6.1vw,1.68rem); line-height:1.15;
+}
+[data-card=all] #events li time { white-space:nowrap; color:inherit }
+[data-card=all] #events li small { font-size:.7em; letter-spacing:.02em }
+[data-card=all] #events li h4 { font-style:italic; overflow-wrap:anywhere }
+[data-card=all] #events li span {
+  height:var(--diameter); border:1px solid var(--line); border-radius:50%; color:var(--line);
+  background:#fff8e8a6; box-shadow:inset 0 0 0 2px #ffffff22;
+}
+[data-card=all] #events #barat li span { background:#3a1d20; color:var(--champagne) }
+[data-card=all] #events .thread {
+  width:var(--diameter); height:calc(100% - var(--diameter)); top:calc(50% + var(--diameter)/2);
+  left:calc(40% - var(--diameter)/2); color:var(--line); pointer-events:none;
+}
+[data-card=all] #events .thread::after { display:none }
+[data-card=all] #events .thread svg { width:100%; height:100%; stroke-dasharray:none }
+[data-card=all] #events [pathLength], [data-card=all] .portrait [pathLength] { stroke-dasharray:1 }
+.canopy-thread { width:min(100%,400px); height:64px; margin:calc(19px - clamp(34px,9.75vw,42px)) auto 0; color:#f4cc83; pointer-events:none }
+.canopy-thread circle { filter:drop-shadow(0 0 4px #ffca5d) }
+[data-card=all] .farewell { margin:0 auto; padding:0 0 8px }
+[data-card=all] .farewell>img { display:block; margin:0 auto; width:100% }
+[data-card=all] .photos { position:relative; margin:18px auto 24px; max-width:475px; padding:16px 6% 7px }
+[data-card=all] .photos::before,[data-card=all] .photos::after {
+  content:''; position:absolute; width:36px; height:36px; border:1px solid var(--line); pointer-events:none
+}
+[data-card=all] .photos::before { top:0; left:0; border-width:1px 0 0 1px }
+[data-card=all] .photos::after { bottom:0; right:0; border-width:0 1px 1px 0 }
+[data-card=all] #events .venue { max-width:580px; border:0; padding:0; margin:18px auto 0; scroll-margin-top:10svh }
+[data-card=all] #events .venue .actions div { flex-wrap:wrap; gap:0 20px }
+[data-card=all] .atlas .map-key { font:italic 500 1.22rem/1.32 var(--display); color:var(--bronze) }
+[data-card=all] .atlas .locations address { display:block; text-wrap:balance }
+[data-card=all] .map-layout { align-items:start }
+
+/* The curved trailing edge moves only inside the gutter between chapters. */
+[data-card=all] #events .daybreak {
+  --outgoing:#220f15; --incoming:#fff8f0; --tab:#213653; --trim:#eeb7ae;
+  --paper:#fff2e0; --depth:.09; margin:0; height:clamp(105px,16svh,152px);
+  overflow:hidden; isolation:isolate; perspective:850px; pointer-events:none;
+  background:linear-gradient(175deg,var(--outgoing) 14%,#e2b58a 46%,var(--incoming) 74%);
+}
+[data-card=all] #events #barat .daybreak { margin-inline:-5.55556% }
+[data-card=all] #events .sunset { --outgoing:#e1e7d9; --incoming:#220f15; --trim:#d6a856; --tab:#82273d; --paper:#f6ebcb }
+[data-card=all] .daybreak::after {
+  content:''; position:absolute; inset:0; opacity:var(--depth);
+  background:linear-gradient(90deg,#2d160c 0%,transparent 6%,transparent 92%,#78543e80);
+}
+[data-card=all] .daybreak .gold-rule {
+  position:absolute; top:12%; left:6%; width:88%; height:1px; transform-origin:left;
+  background:linear-gradient(90deg,transparent,#d6b268 23% 90%,transparent);
+}
+[data-card=all] .portrait>svg { opacity:.58 }
+[data-card=all] main:not(.album) :is(.paper-fold,.sunlight) { display:none }
+.paper-fold {
+  position:absolute; inset:0 -14% 0 -8%; border-radius:0 90% 9% 0 / 0 100% 30% 0;
+  transform-origin:bottom left;
+  background:linear-gradient(172deg,var(--outgoing) 23%,var(--paper) 66%,#cfa86f 85%,var(--paper));
+  mask-image:linear-gradient(transparent,#000 18% 82%,transparent); box-shadow:12px 4px 18px #37190c85;
+}
+.paper-fold::after {
+  content:''; position:absolute; inset:0; border-radius:inherit; border-right:3px solid #fff2ca;
+  box-shadow:inset -8px 0 11px #a9774a85,inset -30px 0 15px #fff4d4ad;
+}
+.daybreak .bookmark {
+  position:absolute; top:0; right:8%; width:24px; height:72%; border-inline:2px solid var(--trim);
+  background:linear-gradient(90deg,var(--tab),#ffffff1f,var(--tab)),var(--tab);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 83%,0 100%);
+}
+.daybreak .page-jewel {
+  position:absolute; left:50%; top:51%; translate:-50% -50%; width:8px; height:8px;
+  background:#fff7c4; border-radius:50%; box-shadow:0 0 12px 4px #ffd27c;
+}
+[data-card=all] .daybreak .page-jewel svg {
+  position:absolute; width:65px; height:65px; left:50%; top:50%; translate:-50% -50%;
+  fill:#f5b7a1cb; stroke:#9e594b; stroke-width:1px; filter:drop-shadow(0 1px 3px #58322170)
+}
+[data-card=all] .sunset .page-jewel svg { fill:#6e2531; stroke:#f2d48b }
+@media(max-width:360px) {
+  [data-card=all] #events .schedule { --diameter:34px }
+  [data-card=all] #events li { font-size:1.2rem }
+  .canopy-thread { margin-top:calc(17px - clamp(34px,9.75vw,42px)) }
+}
+@media(min-width:810px) {
+  [data-card=all] #events .facing { display:grid; grid-template-columns:1fr 1fr; max-width:870px; gap:24px }
+  [data-card=all] #events .event-art { grid-area:1/1; margin:10px auto }
+  [data-card=all] #events .luncheon { grid-area:1/2 }
+  [data-card=all] #events #valima .schedule { grid-column:1/-1 }
+  [data-card=all] #events #barat .schedule { align-self:end }
+  [data-card=all] #events #barat .facing { max-width:800px; gap:0 }
+  .canopy-thread { width:min(100%,800px) }
+  .canopy-thread path { d:path("M245 0C245 43 175 22 175 62") }
+}
+
+@container (width < 12rem) {
+  [data-card=all] #events li time { white-space:normal; line-height:1 }
+  [data-card=all] #events li small { display:block }
+}
+[data-card=all] .map-tabs { flex-wrap:wrap }
+[data-card=all] .map-key { max-width:38ch }
+[data-card=all] .map-layout .place address { overflow-wrap:anywhere }
+[data-card=all] article figure:has(img[data-failed]) { display:none }
+[data-card=all] .farewell img[data-failed], [data-card=all] .canopy-thread:has(+ .farewell img[data-failed]) { display:none }

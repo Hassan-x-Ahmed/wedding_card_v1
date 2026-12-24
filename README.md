@@ -13,7 +13,7 @@ Use Node 24. Run `npm ci` once, then use the Vite URL printed by a development c
 
 ## Barat scrolling prototype
 
-On the scroll-animation branch, the first two QR codes open two versions of the same Barat invitation. The default page has the monogram and scroll-controlled scenes. Append `?motion=classic` to compare the original. Each version remembers its own opening in the current tab. Use Replay at the bottom to start again. Reduced motion skips both the opening and scroll effects.
+On the scroll-animation branch, the first two QR codes open two versions of the same Barat invitation. The enhanced Barat opens directly on the embroidered doors. Tap once to enter, then follow the gold divider into the portrait and the last timetable icon into the illuminated farewell. Schedule jumps to all four timings at #barat-schedule. The event heading remains at #barat and the map at #venue. Append `?motion=classic` to compare the original. Each version remembers its own opening in the current tab. Use Replay at the bottom to start again. Reduced motion skips both the opening and scroll effects.
 
 Check a slow swipe and a fast swipe, reverse through the portrait, tap the schedule and venue shortcuts, and try the map gestures. The other three invitations retain their usual behaviour.
 

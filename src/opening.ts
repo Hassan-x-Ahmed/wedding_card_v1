@@ -4,8 +4,12 @@ export const openingConfig = {
   nikah: { duration: 3.6, release: 2.3 },
   barat: { duration: 4, release: 2.7 },
   valima: { duration: 3.8, release: 2.6 },
-  all: { duration: 4.2, release: 2.9 },
+  all: { duration: 3.6, release: 2.6 },
 } satisfies Record<Card, { duration: number; release: number }>
+
+export function openingTiming(card: Card, enhanced = false) {
+  return enhanced && card === 'barat' ? { duration:3.3, release:2.3 } : openingConfig[card]
+}
 
 export const motionQuery = '(prefers-reduced-motion: reduce)'
 const storageKey = () => 'invitation-opened:' + window.location.pathname +
@@ -22,8 +26,8 @@ export function rememberOpening() {
   catch { /* Storage may be disabled in embedded browsers. */ }
 }
 
-export function guardOpening(complete: () => void, card: Card) {
-  const recoveryMs = openingConfig[card].duration * 1000 + 800
+export function guardOpening(complete: () => void, card: Card, enhanced = false) {
+  const recoveryMs = openingTiming(card, enhanced).duration * 1000 + 800
   let done = false
   let timer: ReturnType<typeof setTimeout> | undefined
   const cancel = () => {

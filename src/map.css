@@ -42,7 +42,7 @@
 .place .event-date,.place address { font-size:14px; margin:10px auto; }
 .place+.place { border-top:1px solid #a77b3e66; }
 .place button,.both { display:flex; margin:3px auto; color:var(--bronze); font-size:14px; padding:0 15px; }
-.mount:not([hidden]) ~ .locations:has(.place+.place) .place :is(address,button,.event-date div) { display:none; }
+
 .atlas .street .leaflet-control-zoom a { min-width:44px; min-height:44px; line-height:44px; color:var(--espresso); }
 .atlas .leaflet-control-attribution a { min-height:0; display:inline; }
 .atlas .street .leaflet-control-attribution { font-size:11px; color:#222; background:#fffc; }

@@ -1,0 +1,97 @@
+/* Loaded only with the standalone Nikah opening. All reading content is in flow by default. */
+[data-card=nikah] .cover.cleared[inert] .skip { display:none }
+.jasmine-arch {
+  position:absolute; top:12px; left:50%; translate:-50%; width:min(94%,490px);
+  height:clamp(66px,20vw,104px); color:#a47b39; pointer-events:none;
+}
+.blessing:has(.jasmine-arch) { padding-top:clamp(85px,23vw,118px) }
+.blessing:has(.jasmine-arch) .gold-rule { display:none }
+.note:has(.jasmine-track) { background:radial-gradient(ellipse at center,#fffef9 12%,var(--ivory) 75%); padding-block:24px 38px }
+.jasmine-track { width:100% }
+.jasmine-family { text-align:center; margin-bottom:28px }
+.jasmine-family .parents {
+  padding:32px 5% 14px; margin:0; outline:0; background:none; border:0; border-radius:0;
+  border-top:1px solid; border-image:linear-gradient(90deg,transparent,#b38840,transparent) 1;
+}
+.jasmine-family .parents strong { color:#173d31 }
+.jasmine-family>.divider { width:112px; height:32px; margin:0 auto }
+.jasmine-page { display:grid; justify-items:center; grid-template-columns:minmax(0,1fr); gap:15px; padding-block:12px }
+.jasmine-page .portrait { width:min(100%,385px); min-width:0 }
+.jasmine-page .portrait img {
+  mask-image:linear-gradient(90deg,transparent,black 4% 96%,transparent),
+    linear-gradient(transparent,black 3% 99%,transparent),
+    radial-gradient(ellipse at center,black 58%,transparent 100%);
+  mask-composite:intersect,intersect;
+}
+.jasmine-page .portrait::before {
+  content:''; position:absolute; inset:-9%; z-index:-1; pointer-events:none;
+  background:radial-gradient(ellipse,#fffdfa 28%,#fff9 50%,transparent 72%); opacity:var(--mount,1);
+}
+.jasmine-page .expand-art { right:-3%; bottom:-4px; background:#12392ee8; color:#fce9b8 }
+.jasmine-page .letter { text-wrap:balance }
+.jasmine-page .letter::before {
+  content:''; display:block; width:150px; margin:0 auto 16px; height:1px;
+  background:linear-gradient(90deg,transparent,#b08842,transparent); transform:scaleX(var(--rule,1));
+}
+.jasmine-page .signature { width:min(70%,225px); margin-top:9px }
+.jasmine-sides,.jasmine-track.no-portrait .portrait { display:none }
+
+#nikah-schedule { scroll-margin-top:11svh }
+#nikah-schedule ol { width:min(100%,342px) }
+#nikah-schedule li {
+  grid-template-columns:34% 26% 40%; gap:0; min-height:clamp(80px,23vw,96px); padding:0;
+  color:#154434; font:500 clamp(1.375rem,6.55vw,1.625rem)/1.15 var(--display);
+}
+#nikah-schedule h4 { color:#284939; font:italic 500 1em/1.15 var(--display) }
+#nikah-schedule time { white-space:nowrap; font-variant-numeric:lining-nums tabular-nums }
+#nikah-schedule small { font-size:.68em; letter-spacing:.035em }
+#nikah-schedule span {
+  width:42px; height:42px; justify-self:center; color:#886324;
+  border:1px solid #b78c47; border-radius:50%; outline:1px solid #c2a16380; outline-offset:3px;
+  background:radial-gradient(#fffdf7,#f9eed1);
+}
+#nikah-schedule span svg { width:27px; height:27px }
+#nikah-schedule .thread {
+  left:47%; top:calc(50% + 25px); translate:-50%; width:32px; height:calc(100% - 50px);
+  color:#ac7a29; pointer-events:none;
+}
+#nikah-schedule .thread::after { content:none }
+#nikah-schedule .thread svg { width:100%; height:100%; display:block }
+.dua:has(.jasmine-arch) {
+  padding:clamp(80px,22vw,112px) 8% 36px; border-radius:48% 48% 8px 8px / 90px 90px 8px 8px;
+  outline-color:#ccaa6366;
+}
+.dua .jasmine-arch { color:#ebcd8b; width:96%; top:14px }
+.dua:has(.jasmine-arch)>.divider { margin:0 auto }
+.dua:has(.jasmine-arch)::before {
+  opacity:var(--lattice,.22); mask-image:radial-gradient(ellipse,transparent 22%,black 81%);
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .jasmine .hero { overflow:clip }
+  .jasmine .jasmine-arch path[pathLength],.jasmine .jasmine-ink { stroke-dasharray:1 }
+  .jasmine .jasmine-track { position:relative }
+  .jasmine .jasmine-page .portrait { width:min(100%,385px,42svh) }
+  .jasmine .jasmine-track.is-held::after { content:''; display:block; height:78svh }
+  .jasmine .is-held .jasmine-sheet {
+    position:sticky; top:0; min-height:100svh; display:grid; place-items:center;
+    grid-template-columns:minmax(0,1fr); isolation:isolate;
+  }
+  .jasmine .is-held .jasmine-page,.jasmine .is-held .jasmine-family { grid-area:1/1; width:100% }
+  .jasmine .is-held .jasmine-family { z-index:1; margin:0; pointer-events:none }
+  .jasmine .is-held .jasmine-page .portrait img {
+    mask-image:linear-gradient(90deg,transparent,black 4% 96%,transparent),
+      linear-gradient(transparent,black 3% 99%,transparent),
+      radial-gradient(ellipse at center,black 58%,transparent 100%),
+      radial-gradient(ellipse 162% 100% at 50% 0,black calc(var(--bloom,120%) - 5%),transparent calc(var(--bloom,120%) + 5%));
+    mask-composite:intersect,intersect,intersect;
+  }
+  .jasmine .is-held .portrait>svg { width:100%; height:100%; overflow:visible; stroke-dasharray:1 }
+  .jasmine .is-held .jasmine-sides {
+    display:flex; justify-content:space-between; position:absolute; inset:0 -4% 29%; align-items:center;
+    pointer-events:none; z-index:2;
+  }
+  .jasmine-sides svg { width:8%; color:#8a843e }
+  .jasmine-sides svg+svg { scale:-1 1 }
+  @media(max-height:649px) { .jasmine .jasmine-page .portrait { width:min(100%,360px) } }
+}

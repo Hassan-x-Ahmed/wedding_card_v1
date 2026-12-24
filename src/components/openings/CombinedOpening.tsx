@@ -48,15 +48,15 @@ export default function CombinedOpening() {
 function animate(t: gsap.core.Timeline) {
   t.to('.gloss i', { xPercent:520, duration:.65 }, 0)
     .to('.leather .caption', { color:'#fff8d1', yoyo:true, repeat:1, duration:.33 }, .13)
-    .to('.knot', { scale:.4, opacity:0, duration:.29, transformOrigin:'center' }, .48)
-    .to('.loop', { scaleY:.16, opacity:0, duration:.29, transformOrigin:'50% 80%' }, .55)
-    .to('.tail', { rotation:32, y:12, opacity:0, duration:.38, transformOrigin:'100% 0%' }, .61)
-    .to('.band', { x:-430, ease:'power2.in', duration:.7 }, .67)
-    .to('.ribbon', { opacity:0, duration:.23 }, 1.1)
-    .to('.board', { rotationY:-7, duration:.45, ease:'power1.in' }, .85)
-    .to('.board', { rotationY:-166, duration:1.42, ease:'power1.inOut' }, 1.3)
-    .to('.folio-shadow', { scaleX:0, opacity:0, duration:1.15, ease:'power1.inOut' }, 1.33)
-    .to('.board,.binding', { opacity:0, duration:.42 }, 2.41)
+    .to('.knot', { scale:.4, opacity:0, duration:.29, transformOrigin:'center' }, .16)
+    .to('.loop', { scaleY:.16, opacity:0, duration:.29, transformOrigin:'50% 80%' }, .23)
+    .to('.tail', { rotation:32, y:12, opacity:0, duration:.38, transformOrigin:'100% 0%' }, .29)
+    .to('.band', { x:-430, ease:'power2.in', duration:.7 }, .35)
+    .to('.ribbon', { opacity:0, duration:.23 }, .78)
+    .to('.board', { rotationY:-7, duration:.45, ease:'power1.in' }, .53)
+    .to('.board', { rotationY:-166, duration:1.42, ease:'power1.inOut' }, .98)
+    .to('.folio-shadow', { scaleX:0, opacity:0, duration:1.15, ease:'power1.inOut' }, 1.01)
+    .to('.board,.binding', { opacity:0, duration:.42 }, 2.09)
 }
 
 CombinedOpening.animate = animate

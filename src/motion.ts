@@ -1,18 +1,25 @@
 import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { scrollMode } from './scrollMode'
+import { wedding } from './data/wedding'
+import { mountTextReveals } from './textReveals'
+import { mountAlbum } from './albumMotion'
+import { mountValimaMotion } from './valimaMotion'
+import { mountNikahMotion } from './nikahMotion'
+import { nikahMode, scrollMode, valimaMode } from './scrollMode'
 import { mountProcession } from './procession'
 
-// The printed layout is complete without JS. Only decorative effects track scroll.
+// The printed layout is complete without JS.
 export function mountMotion() {
   gsap.registerPlugin(ScrollTrigger)
   const main = document.querySelector('main')!
   const media = gsap.matchMedia()
   const seen = new WeakSet<Element>()
   media.add('(prefers-reduced-motion: no-preference)', () => {
+    if (wedding.card === 'all') return mountAlbum(main)
     if (scrollMode) return mountProcession(main)
+    const stopScenes = valimaMode ? mountValimaMotion(main) : nikahMode ? mountNikahMotion(main) : undefined
     let active = true
-    const targets = main.querySelectorAll<HTMLElement>(
+    const targets = main.querySelectorAll<HTMLElement>(stopScenes ? '.countdown,.keepsake,footer,footer .seal' :
       '.parents,.dua,.vignette,.keepsake,.blessing,.portrait,.letter,.countdown,article,.nikah-art,.event-art,li,.venue,.atlas,footer,footer .seal'
     )
     // A fragment jump should land on finished stationery, even on a slow device.
@@ -62,7 +69,8 @@ export function mountMotion() {
         onEnter: reveal, onLeave: () => finish(trigger) })
     }
     // Hold the furthest point reached so scrolling back never erases an illustration.
-    for (const node of main.querySelectorAll<HTMLElement>('.thread,.daybreak')) {
+    const lines = stopScenes ? [] : main.querySelectorAll<HTMLElement>('.thread,.daybreak')
+    for (const node of lines) {
       let progress = 0
       const update = (value: number) => {
         progress = Math.max(value, progress)
@@ -75,19 +83,23 @@ export function mountMotion() {
       update(line.progress)
     }
     const hero = main.querySelector('.hero')!
-    gsap.timeline({ scrollTrigger: {trigger: hero, start:'top top', end:'bottom top', scrub:true} })
+    if (!stopScenes) gsap.timeline({ scrollTrigger: {trigger: hero, start:'top top', end:'bottom top', scrub:true} })
       .to(hero.querySelectorAll('.top'), { translateY: 8, ease: 'none' }, 0)
       .to(hero.querySelectorAll('.foot'), { translateY: -9, ease: 'none' }, 0)
       .to(hero.querySelector('.divider'), { opacity: 0, ease:'none' }, 0)
     const size = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => ScrollTrigger.refresh())
     size?.observe(main)
     return () => {
+      stopScenes?.()
       active = false
       window.removeEventListener('hashchange', jump)
       size?.disconnect()
       targets.forEach(node => node.classList.remove('waiting', 'revealed'))
-      main.querySelectorAll<HTMLElement>('.thread,.daybreak').forEach(node => node.style.removeProperty('--progress'))
+      lines.forEach(node => node.style.removeProperty('--progress'))
     }
   })
+  if (wedding.card === 'all' || scrollMode || nikahMode || valimaMode) {
+    media.add('(prefers-reduced-motion: no-preference)', () => mountTextReveals(main))
+  }
   return () => media.revert()
 }
