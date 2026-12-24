@@ -60,7 +60,7 @@ The build checks the prerendered HTML, event dates, venue details, JS bundles, c
 2. The included `netlify.toml` sets Node 24, runs `npm run build` and publishes `dist`. Netlify supplies the domain. Set `VITE_SITE_URL` only to override it.
 3. To print the shareable URLs locally, use the same seed and set `VITE_SITE_URL` to the deployed HTTPS origin in `.env.local`, then run `npm run links`. Open each full link before sharing it. Use the trailing slash.
 
-Paths have the form `/invite/<code>/`. They prevent casual browsing between cards. Anyone who has a link can forward it. The public source includes the dates and venue information. Each link has its own 1200 × 630 sharing image with the illustration and dates for that invitation. Social apps may cache their previews.
+Share the event-labelled paths `/nikah-<code>/`, `/barat-<code>/`, `/valima-<code>/` and `/wedding-<code>/` (all three events). Each uses the first eight characters of its original code. Previously sent `/invite/<full-code>/` links still open the same card. Keep the same seed for both formats. These links are unlisted and anyone can forward them. The public source includes the dates and venue information. Each card has its own 1200 × 630 sharing image. Social apps may cache their previews.
 
 ## Editing
 

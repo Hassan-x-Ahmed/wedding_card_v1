@@ -3,6 +3,7 @@ import { networkInterfaces } from 'node:os'
 import { readFile, readdir, writeFile } from 'node:fs/promises'
 import { preview } from 'vite'
 import qrcode from 'qrcode-generator'
+import { guestRoute } from './guest-route.mjs'
 
 const pages = {}
 for (const folder of await readdir('dist/invite')) {
@@ -10,7 +11,7 @@ for (const folder of await readdir('dist/invite')) {
   const html = await readFile('dist/invite/' + folder + '/index.html','utf8')
   const key = html.match(/data-card="(nikah|barat|valima|all)"/)?.[1]
   if (!key || pages[key]) throw Error('Unexpected invitation')
-  pages[key] = '/invite/' + folder + '/'
+  pages[key] = '/' + guestRoute(key, folder)
 }
 const labels = {barat:'Barat · Scroll',classic:'Barat · Original',nikah:'Nikah',valima:'Valima',all:'All celebrations'}
 if (Object.keys(pages).length !== 4) throw Error('Expected four invitations')

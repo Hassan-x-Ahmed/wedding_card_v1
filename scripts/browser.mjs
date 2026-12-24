@@ -14,7 +14,7 @@ async function newPage(options) {
   const page = await browser.newPage(options)
   if (disk) await page.route(origin+'/**',route=>{
     const path = new URL(route.request().url()).pathname
-    if (!/^\/invite\/[a-f0-9]{32}\/(?:[\w.-]+\/)*[\w.-]*$/.test(path) || path.includes('..')) return route.abort()
+    if (!/^\/(?:invite\/[a-f0-9]{32}|(?:nikah|barat|valima|wedding)-[a-f0-9]{8})\/(?:[\w.-]+\/)*[\w.-]*$/.test(path) || path.includes('..')) return route.abort()
     const file = 'dist'+path+(path.endsWith('/')?'index.html':'')
     return existsSync(file) ? route.fulfill({path:file}) : route.fulfill({status:404,body:''})
   })
@@ -30,15 +30,16 @@ try {
   const barat = folders.find(dir=>existsSync('dist/invite/'+dir+'/invitation-barat.jpg'))
   for (const folder of [barat,...folders.filter(dir=>dir!==barat)]) {
     const dir = 'dist/invite/' + folder + '/'
-    const url = origin + '/invite/' + folder + '/'
+    const legacyUrl = origin + '/invite/' + folder + '/'
     const page = await newPage({ reducedMotion: 'reduce', viewport:{ width:390, height:844 }, timezoneId:'America/New_York' })
     page.on('pageerror', e => errors.push(e.message))
     await page.clock.setFixedTime(new Date('2026-12-21T10:00:00Z'))
     await page.route('https://tile.openstreetmap.org/**', r => r.fulfill({contentType:'image/png', body:tile}))
-    await page.goto(url)
+    await page.goto(legacyUrl)
     await page.locator('.countdown').waitFor()
     await page.evaluate(() => document.fonts.ready)
     const card = await page.locator('html').getAttribute('data-card')
+    const url = origin + '/' + (card === 'all' ? 'wedding' : card) + '-' + folder.slice(0, 8) + '/'
     checked.add(card)
     const ids = card === 'all' ? ['nikah','barat','valima'] : [card]
     assert.deepEqual(await page.locator('article').evaluateAll(items => items.map(e => e.id)), ids)
@@ -134,6 +135,7 @@ try {
     await guest.route('https://tile.openstreetmap.org/**', r => r.fulfill({contentType:'image/png', body:tile}))
     guest.setDefaultTimeout(8000)
     await guest.goto(url)
+    assert.equal(await guest.locator('html').getAttribute('data-card'), card)
     await guest.locator('.texture-source').evaluate(e => e.decode())
     assert.ok(await guest.locator('.surface').evaluateAll(nodes => nodes.length && nodes.every(el =>
       getComputedStyle(el).backgroundImage.includes(document.querySelector('.texture-source').src)

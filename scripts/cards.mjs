@@ -5,6 +5,7 @@ import { build, createServer, loadEnv } from 'vite'
 import { cards, invitationFor } from '../src/data/catalogue.ts'
 import { stationery } from './stationery.mjs'
 import { verify } from './verify-card.mjs'
+import { guestRoute } from './guest-route.mjs'
 
 const [, , command, selected] = process.argv
 const localSeed = '.invite-seed.local'
@@ -84,8 +85,12 @@ main{padding:2rem;font:1.3rem/1.5 Georgia,serif}h1{font-size:2.1rem;font-weight:
   }
   for (const card of cards) {
     const code = createHmac('sha256', seed).update(card).digest('hex').slice(0, 32)
-    const route = 'invite/' + code + '/'
-    if (command === 'build') await makeCard(card, route)
+    const route = guestRoute(card, code)
+    if (command === 'build') {
+      await makeCard(card, route)
+      // Keep previously sent URLs, relative assets and deep links working on static hosts.
+      await cp('dist/' + route, 'dist/invite/' + code, { recursive: true })
+    }
     if (command === 'links' || !process.env.CI && !process.env.NETLIFY) {
       console.log(card, new URL(route, root ?? 'http://localhost:4173/').href)
     }
